@@ -1,6 +1,6 @@
 /* ===== 통계 그래프 =====
  * 티니핑 도감의 js/chart.js 를 옮겼다.
- * Worker 의 /series 를 불러 목록·이름 맞추기·인기 차트의 방문 추이를 그린다.
+ * Worker 의 /series 를 불러 목록·이름 맞히기·인기 차트의 방문 추이를 그린다.
  * 통계 서버 주소는 js/stats.js 의 STATS_API 하나를 함께 쓴다 — 비어 있으면 묻지 않고 그렇다고 적는다.
  *
  * 영역마다 색 하나씩, 세 줄이다. 색은 dataviz 팔레트의 1~3번 슬롯(파랑·주황·청록)으로,
@@ -16,7 +16,7 @@ let days = 7;
 
 const SCOPES = [
   { key: "list", label: "목록" },
-  { key: "quiz", label: "이름 맞추기" },
+  { key: "quiz", label: "이름 맞히기" },
   { key: "rank", label: "인기 차트" },
 ];
 const SERIES = SCOPES.map((sc, i) => ({

@@ -102,29 +102,37 @@ const SEARCH = [
   { key: "diet" },
 ];
 
-/* 소문자로 바꾼 값을 밭마다 캐시해 둔다 — 글자를 칠 때마다 다시 바꾸지 않으려고 */
+/* 띄어쓰기·붙임표·대소문자는 가리지 않는다 — 「티라노 사우루스」·「T Rex」 로 쳐도 찾는다 */
+const plain = (s) => String(s || "").toLowerCase().replace(/[\s.-]/g, "");
+
+/* 그렇게 다듬은 값을 밭마다 캐시해 둔다 — 글자를 칠 때마다 다시 바꾸지 않으려고 */
 function field(d, key) {
   const c = "_lc_" + key;
-  if (d[c] === undefined) d[c] = String(d[key] || "").toLowerCase();
+  if (d[c] === undefined) d[c] = plain(d[key]);
   return d[c];
 }
 
-/* 몇 번째 밭에서 걸렸나. 어디에도 안 걸리면 -1 */
+/* 몇 번째 밭에서 걸렸나. 어디에도 안 걸리면 -1. 딱 맞은 것이 품은 것보다 앞이다 — 「사우롤로푸스」 를 찾는데
+   파라사우롤로푸스가 먼저 나왔다. 별명은 쉼표로 이어져 있다. */
 function hitRank(d, q) {
   const deep = q.length >= 2;
   for (let i = 0; i < SEARCH.length; i++) {
     if (!deep && !SEARCH[i].short) continue;
-    if (field(d, SEARCH[i].key).includes(q)) return i;
+    const f = field(d, SEARCH[i].key);
+    if (f.includes(q)) return f.split(",").includes(q) ? i : i + .5;
   }
   return -1;
 }
+
+/* 「쥬라기 공원」 으로 익은 말이라 쥬라기·주라기로도 찾는다 */
+const asked = () => plain(state.q).replace(/[쥬주]라기/g, "쥐라기");
 
 function matches(d) {
   if (state.famous && !d.famous) return false;
   if (state.liked && !liked.has(d.id)) return false;
   if (state.era && eraOf(d) !== state.era) return false;
   if (state.diet && d.diet !== state.diet) return false;
-  if (state.q && hitRank(d, state.q.toLowerCase()) < 0) return false;
+  if (state.q && hitRank(d, asked()) < 0) return false;
   return true;
 }
 
@@ -154,18 +162,37 @@ function render() {
   /* 걸린 밭이 앞선 것을 앞에 놓는다. sort 는 같은 값끼리 차례를 흩뜨리지 않으므로
      각 무리 안의 순서는 데이터(명단) 그대로다. */
   if (state.q) {
-    const q = state.q.toLowerCase();
+    const q = asked();
     const r = new Map(list.map((d) => [d, hitRank(d, q)]));
     list.sort((a, b) => r.get(a) - r.get(b));
   }
 
-  const grid = document.getElementById("grid");
-  grid.innerHTML = list.length
-    ? list.map(cardHTML).join("")
-    : `<div class="empty" style="grid-column:1/-1">${
-        state.liked && !liked.size
-          ? "아직 좋아요를 누른 공룡이 없어요 ❤️"
-          : "조건에 맞는 공룡이 없어요 🥲"}</div>`;
+  document.getElementById("grid").innerHTML = list.length ? list.map(cardHTML).join("") : emptyHTML();
+}
+
+/* 방금 들은 말(검색창에 넣은 글)과 인식기가 준 후보들. 검색창의 글이 바뀌면 쓰지 않는다 */
+let heard = { q: "", said: [] };
+
+/* 아무 공룡도 없을 때. 이름을 조금 틀리게 치거나 인식기가 엉뚱하게 적었으면 그럴듯한 공룡을 카드로 보여 주고 고르게
+   한다 (js/hear.js 의 similarNames — 말한 것이면 여섯까지, 친 것이면 셋까지). 글을 못 읽어도 그림으로 고를 수 있다.
+   칩에 가려 안 보이는 것이면 비슷한 이름을 내지 않는다 — 이름은 맞은 것이다. */
+function emptyHTML() {
+  const say = (text, asks) => `<div class="empty${asks ? " asks" : ""}" style="grid-column:1/-1">${text}</div>`;
+  if (state.liked && !liked.size) return say("아직 좋아요를 누른 공룡이 없어요 ❤️");
+  if (!state.q || getAll().some((d) => hitRank(d, asked()) >= 0)) return say("찾는 공룡이 없어요. 다르게 골라 볼까요?");
+  const spoken = !!state.q && heard.q === state.q;
+  const { names, stranger, word } = similarNames(spoken ? heard.said : state.q);
+  if (word) return say(`찾는 공룡이 없어요. 혹시 ${word}를 찾나요?`);
+  let lead = spoken ? "" : "찾는 공룡이 없어요. ";
+  if (stranger) {
+    const last = (stranger.charCodeAt(stranger.length - 1) - 0xac00) % 28;
+    lead = `${stranger}${last ? "은" : "는"} 아직 도감에 없어요 🥲`;
+    if (!names.length) return say(lead);
+    lead += "<br>";            // 다른 이름을 잘못 알아들은 것일 수도 있다 — 비슷한 공룡도 함께 보여 준다
+  }
+  if (!names.length) return say("찾는 공룡이 없어요. 다시 찾아볼까요?");
+  return say(lead + "혹시 이 공룡인가요?", true)
+    + names.map((n) => cardHTML(getAll().find((d) => d.nameKo === n))).join("");
 }
 
 const searchEl = document.getElementById("search");
@@ -191,94 +218,147 @@ clearEl.addEventListener("click", () => {
 
 /* ===== 말해서 찾기 =====
  * 글을 못 읽는(또는 아직 자판이 서툰) 아이가 이름을 말해서 찾을 수 있게 한다. 티니핑 도감의
- * 것을 그대로 옮겼다. 브라우저의 음성 인식(Web Speech)을 쓴다 — https 와 마이크 허락이 필요하다.
+ * 것에서 시작했다. 브라우저의 음성 인식(Web Speech)을 쓴다 — https 와 마이크 허락이 필요하다.
+ * 들은 말을 이름으로 고치는 일과 인식기의 오류·버그를 다루는 일은 js/hear.js 가 맡는다.
  *
  * 말하는 도중의 중간 결과(interim)도 검색창에 바로 넣는다. 다 말할 때까지 아무 반응이 없으면
- * 아이는 안 되는 줄 알고 또 누른다. 목록도 그때그때 걸러진다.
+ * 아이는 안 되는 줄 알고 또 누른다. 목록도 그때그때 걸러진다. 다만 아직 아무 공룡도 안 걸리면 목록은
+ * 그대로 둔다 — 말을 마치기도 전에 「없어요」 가 번쩍이지 않게.
  *
- * 음성 인식이 없는 브라우저(파이어폭스 등)에서는 버튼을 아예 감춘다 — 눌러도 아무 일이 없는
- * 버튼이 남는 편보다 낫다 (읽어 주기 버튼과 같은 판단). */
+ * 음성 인식이 없는 브라우저에서는 버튼을 아예 감춘다 — 눌러도 아무 일이 없는 버튼이 남는 편보다
+ * 낫다 (읽어 주기 버튼과 같은 판단). */
 const micEl = document.getElementById("micSearch");
-const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-if (!Recognition) {
+if (!recognitionClass()) {
   micEl.hidden = true;
 } else {
-  let rec = null;
+  let rec = null;            // 지금 듣고 있는 인식기
+  let asking = false;        // 듣기 전에 말을 거는 중 (js/hear.js 의 goesDeaf)
+  let quietTimer = null;     // 아무것도 안 들릴 때의 시간 한도
+  let misses = 0;            // 내리 아무것도 못 들은 횟수
 
-  const stopListening = () => {
+  const idle = () => {
+    clearTimeout(quietTimer);
     micEl.classList.remove("listening");
     rec = null;
+    asking = false;
+  };
+  /* 듣기를 그 자리에서 접는다. 처리기를 먼저 떼어 낸다 — 새로 듣기 시작했을 때 옛 인식기의 onend 가
+     뒤늦게 와서 새것을 끄거나, 늦게 풀린 말이 방금 친 글자를 덮으면 안 된다. */
+  const drop = () => {
+    const r = rec;
+    if (asking) stopSpeaking();
+    idle();
+    if (!r) return;
+    r.onaudiostart = r.onspeechstart = r.onresult = r.onerror = r.onend = null;
+    try { r.abort(); } catch { /* 이미 끝난 인식기면 던질 수 있다 */ }
   };
 
-  const setQuery = (text) => {
+  const setQuery = (said, soon) => {
+    const text = wordsHeard(said, soon);
     searchEl.value = text;
     state.q = text.trim();
+    heard = { q: state.q, said };
     syncClearBtn();
+    const any = getAll().some(matches);
+    if (soon && !any) return;
+    /* 이름은 알아들었는데 켜 둔 칩에 가려 안 보이면 칩을 끈다 — 말한 공룡이 나와야 한다 */
+    if (!any && NAMES.has(state.q)) {
+      state.era = state.diet = null;
+      state.famous = state.liked = false;
+      syncChips();
+    }
     render();
   };
 
-  micEl.addEventListener("click", () => {
-    if (rec) { rec.stop(); return; }        // 듣는 중에 또 누르면 그만 듣는다
+  const missed = () => {
+    misses++;
+    showToast(misses > 1 && goesDeaf() ? HEAR_SAYS.deaf : HEAR_SAYS.quiet, micEl);
+  };
 
-    rec = new Recognition();
-    rec.lang = "ko-KR";
-    rec.interimResults = true;
-    rec.continuous = false;
-    /* 인식기가 내놓는 후보를 셋까지 받는다. 공룡 이름은 사전에 없는 말이 많아 첫 후보가
-       어긋나도, 뒤 후보가 이름으로 곧장 풀리는 일이 잦다. */
-    rec.maxAlternatives = 3;
+  const listen = () => {
+    const r = rec = new (recognitionClass())();
+    r.lang = "ko-KR";
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = HEAR_ALTERNATIVES;
+    let got = false;         // 들은 말이 하나라도 있었나
+    let loose = null;        // 아직 굳지 않은 중간 결과 — 굳기 전에 끝나면 이것으로 찾는다
 
-    rec.onresult = (e) => {
+    // 실제로 녹음이 시작된 때부터 잰다. 아이폰은 귀가 먹은 채로도 여기까지는 온다
+    r.onaudiostart = () => {
+      if (rec !== r) return;
+      micOpened();
+      quietTimer = setTimeout(() => { if (rec === r) { drop(); missed(); } }, HEAR_QUIET_MS);
+    };
+    r.onspeechstart = () => clearTimeout(quietTimer);
+
+    r.onresult = (e) => {
+      if (rec !== r) return;
+      clearTimeout(quietTimer);
       /* 중간 결과까지 이어 붙인다 — 말하는 대로 검색창이 따라 찬다. 앞선 결과는 이미 굳은
-         것이라 첫 후보만 쓰고, 마지막 결과에서만 후보를 견준다. 이름으로 딱 떨어지는 후보가
-         있으면 그것을 쓰고, 없으면 첫 후보를 고쳐서 쓴다(js/hear.js). */
+         것이라 첫 후보만 쓰고, 마지막 결과에서만 후보를 함께 견준다(js/hear.js 의 wordsHeard). */
       let head = "";
       for (let i = 0; i < e.results.length - 1; i++) head += e.results[i][0].transcript;
       const last = e.results[e.results.length - 1];
-      const clean = (t) => fixHeard(cleanHeard(t));
-
-      let first = null;
-      for (let i = 0; i < last.length; i++) {
-        const guess = clean(head + last[i].transcript);
-        if (first === null) first = guess;
-        if (NAMES.has(guess)) { first = guess; break; }
-      }
-      setQuery(first || "");
+      const said = [];
+      for (let i = 0; i < last.length; i++) said.push(cleanHeard(head + last[i].transcript));
+      if (!said.some(Boolean)) return;
+      got = true;
+      misses = 0;
+      loose = last.isFinal ? null : said;
+      setQuery(said, !last.isFinal);
     };
-    rec.onerror = (e) => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-        showToast("마이크를 쓸 수 없어요 🥲", micEl);
-      } else if (e.error === "no-speech") {
-        showToast("잘 못 들었어요. 다시 말해 볼까요? 🥲", micEl);
-      }
-      stopListening();
+    const finish = () => {
+      if (rec !== r) return;
+      idle();
+      if (loose) setQuery(loose);
     };
-    rec.onend = stopListening;
+    r.onerror = (e) => {
+      if (rec !== r) return;
+      const what = hearTrouble(e.error);
+      finish();
+      if (what !== "quiet") showToast(HEAR_SAYS[what], micEl);
+      else if (!got) missed();
+    };
+    r.onend = finish;
 
-    micEl.classList.add("listening");
     try {
-      rec.start();
+      r.start();
     } catch {
-      stopListening();          // 이미 듣고 있으면 start 가 던진다
+      idle();                // 이미 듣고 있으면 start 가 던진다
     }
+  };
+
+  micEl.addEventListener("click", () => {
+    if (asking) { drop(); return; }         // 말을 거는 중에 또 누르면 그만둔다
+    if (rec) {                              // 듣는 중에 또 누르면 그만 듣는다 — 들은 데까지로 찾는다
+      const r = rec;
+      r.stop();
+      setTimeout(() => { if (rec === r) r.onend(); }, 2000);   // 귀먹은 세션은 끝도 알려 주지 않을 수 있다
+      return;
+    }
+    stopSpeaking();                         // 읽던 이름이 마이크에 들어가지 않게
+    micEl.classList.add("listening");
+    if (!askFirst()) { listen(); return; }
+    asking = true;
+    speakOne("이름을 말해 보세요.", null, () => { asking = false; listen(); });
   });
 
-  // 자판으로 치기 시작하면 듣기를 멈춘다 (둘이 같은 칸을 두고 다투지 않게)
-  searchEl.addEventListener("input", () => { if (rec) rec.stop(); });
+  // 자판으로 치기 시작하면 듣기를 접는다 (둘이 같은 칸을 두고 다투지 않게)
+  searchEl.addEventListener("input", drop);
 
-  /* 화면을 떠나면(카드를 눌러 개별 페이지로 가기·뒤로 가기) 듣기를 그 자리에서 접는다.
-     stop() 은 듣던 것을 마저 풀어 내놓고서야 onend 를 부르는데, 그 사이 페이지가 얼어 붙으면
-     (bfcache) '듣는 중' 표시를 안은 채 되살아난다. abort() 로 곧바로 끊고 표시도 여기서 지운다.
-     처리기는 먼저 떼어 낸다 — 되살아난 뒤 새로 듣기 시작했을 때 옛 인식기의 onend 가 뒤늦게
-     와서 새것을 끄면 안 된다. */
-  window.addEventListener("pagehide", () => {
-    if (!rec) return;
-    const r = rec;
-    r.onresult = r.onerror = r.onend = null;
-    stopListening();
-    try { r.abort(); } catch { /* 이미 끝난 인식기면 던질 수 있다 */ }
-  });
+  /* 이름 듣기·지우기(×)를 눌러도 접는다. 읽는 소리가 마이크에 들어가거나, 지운 말이 늦게 온 결과로 되살아나지 않게.
+     말을 거는 중에는 필터도 그렇다 — 그 말이 끊겨 듣기가 시작되지 않는데 단추만 켜진 채 남았다. 듣는 중의 필터는
+     그대로 둔다. 듣던 말을 버릴 까닭이 없다. 그 단추의 일보다 먼저(capture). */
+  document.addEventListener("click", (e) => {
+    const other = asking ? "[data-speak], #clearSearch, .chip" : "[data-speak], #clearSearch";
+    if ((rec || asking) && e.target.closest(other)) drop();
+  }, true);
+
+  /* 화면을 떠날 때도(카드를 눌러 개별 페이지로 가기·뒤로 가기) 그 자리에서 접는다. stop() 은 듣던 것을 마저
+     풀어 내놓고서야 onend 를 부르는데, 그 사이 페이지가 얼어 붙으면(bfcache) '듣는 중' 표시를 안은 채 되살아난다. */
+  window.addEventListener("pagehide", drop);
 }
 
 // esc 로도 지우기

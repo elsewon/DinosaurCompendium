@@ -4,9 +4,12 @@
  * 그림은 위키미디어 공용의 TotalDino 그림 「<속 이름> TD.png」 를 씁니다.
  * 파일 이름이 이 규칙과 다르면 { genus, file } 로 적습니다.
  *   예: { genus: "Mosasaurus", file: "Mosasaurus.png" }
+ * 그림에 '부정확' 표시가 붙으면 저절로 빠진다. 그래도 당분간 실을 때만 keepFlagged: true 를 적는다.
+ *   Thyreosaurus — 2026년 12월 21일 이 그림에 「부정확」 표시가 붙었다(등판 모양이 실제 화석과 다르다는 까닭).
+ *   SOURCES.md 의 기준으로는 빼야 한다. 뺄지 정할 때까지 그대로 싣는다(keepFlagged 를 지우면 빠진다).
  *
  * TotalDino 가 새로 그린 공룡은 node tools/list-totaldino.mjs 로 찾는다(--write 면 여기에 더한다).
- * 고친 뒤에는 README 의 「다시 빌드」 네 단계를 돌린다.
+ * 고친 뒤에는 README 의 「다시 빌드」 다섯 단계를 돌린다.
  */
 window.ROSTER = [
   "Aardonyx",
@@ -108,6 +111,7 @@ window.ROSTER = [
   "Emiliasaura",
   "Enigmacursor",
   "Eoabelisaurus",
+  "Eoneophron",
   "Eopinacosaurus",
   "Eotriceratops",
   "Equijubus",
@@ -151,11 +155,14 @@ window.ROSTER = [
   "Imperobator",
   "Inawentu",
   "Incisivosaurus",
+  "Infernogallus",
+  "Invictibellatrix",
   "Isisaurus",
   "Istiorachis",
   "Jaculinykus",
   "Jakapil",
   "Jian",
+  { genus: "Jiangxititan", file: "Jiangxititan UDL.png" },
   "Jinchuanloong",
   "Jingiella",
   "Joaquinraptor",
@@ -173,6 +180,7 @@ window.ROSTER = [
   "Lingwulong",
   "Lishulong",
   "Lokiceratops",
+  "Lophorhothon",
   "Lusotitan",
   "Lythronax",
   "Machairoceratops",
@@ -213,6 +221,7 @@ window.ROSTER = [
   "Nigersaurus",
   "Nipponopelta",
   "Norellraptor",
+  "Nyana",
   "Obelignathus",
   "Oblitosaurus",
   "Olorotitan",
@@ -222,12 +231,16 @@ window.ROSTER = [
   "Ozraptor",
   "Pachycephalosaurus",
   "Pachyrhinosaurus",
+  "Paludohadros",
+  "Paralititan",
   "Parasaurolophus",
+  "Patagotitan",
   "Paulodon",
   "Pectinodon",
   "Pelecanimimus",
   "Petrustitan",
   "Phosphatotitan",
+  "Planicoxa",
   "Plateosaurus",
   "Platytholus",
   "Plesiolophus",
@@ -236,6 +249,7 @@ window.ROSTER = [
   "Protathlitis",
   "Protoceratops",
   "Psittacosaurus",
+  "Pterolestes",
   "Ptychotherates",
   "Pulaosaurus",
   "Qianlong",
@@ -243,6 +257,8 @@ window.ROSTER = [
   "Rajasaurus",
   "Rapetosaurus",
   "Rebbachisaurus",
+  "Rinconraptor",
+  { genus: "Riojavenatrix", file: "Riojavenatrix UDL.png" },
   "Saltasaurus",
   "Sarcosaurus",
   "Sasayamagnomus",
@@ -253,9 +269,11 @@ window.ROSTER = [
   "Shuilingornis",
   "Shuvuuia",
   "Siats",
+  { genus: "Sidersaura", file: "Sidersaura UDL.png" },
   "Sinotyrannus",
   "Sphaerotholus",
   "Spicomellus",
+  "Spinophorosaurus",
   "Spinops",
   "Spinosaurus",
   "Stegoceras",
@@ -275,7 +293,7 @@ window.ROSTER = [
   "Tethyshadros",
   "Tharosaurus",
   "Therizinosaurus",
-  "Thyreosaurus",
+  { genus: "Thyreosaurus", keepFlagged: true },
   "Tietasaura",
   "Titanomachya",
   "Tlatolophus",
@@ -308,6 +326,7 @@ window.ROSTER = [
   "Yingshanosaurus",
   "Yuanmouraptor",
   "Yuanyanglong",
+  "Yulong",
   "Yutyrannus",
   "Yuxisaurus",
   "Zalmoxes",

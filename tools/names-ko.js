@@ -4,14 +4,19 @@
  * 위키데이터·위키백과에 한국어 이름이 생기면 그쪽을 먼저 씁니다(tools/build-data.mjs).
  * 키는 속 이름입니다. 이름이 틀렸으면 여기를 고치고, 한 마리만 다르게 쓰려면 details.js 에 적습니다.
  *
+ * 학명을 한글로 적는 법은 정해진 것이 없습니다(외래어 표기법에 라틴어·그리스어 항목이 없다). 그래서 박물관·신문마다
+ * 조금씩 다른데, 다른 데서 본 이름으로도 찾을 수 있게 details.js 의 ALSO_WRITTEN 에 함께 적어 둡니다.
+ *
  * 표기 기준 — 이미 있는 한국어 이름(위키데이터·한국어 위키백과)에서 가져왔습니다.
  *   · 라틴어·그리스어 낱말은 라틴어식으로 읽는다: c·ch → ㅋ, ph → ㅍ, th → ㅌ, y → 이, x → ㅋㅅ,
  *     ae → 아에 (드로마에오사우루스), 다만 Archaeo- 는 흔히 쓰는 「아르카이오-」.
+ *     j 는 라틴어대로면 「이」 소리지만 이미 있는 이름들처럼 ㅈ 으로 적는다 (에퀴주부스, 자쿨리니쿠스).
  *   · 자주 붙는 끝말: -saurus 사우루스, -saura 사우라, -raptor 랍토르, -venator 베나토르,
  *     -titan 티탄, -cursor 쿠르소르, -nykus 니쿠스, -onyx 오닉스, -pelta 펠타, -tholus 톨루스,
  *     -ceratops 케라톱스, -dromeus 드로메우스, -ornis 오르니스, -long·-loong 롱.
  *   · 중국어 지명은 위키데이터의 기존 표기(구안롱·위안양롱·후양고사우루스)처럼 글자대로 읽고,
  *     「지명 + o + saurus」 는 라틴어처럼 이어 읽는다 (화양 + 오사우루스 → 후양고사우루스).
+ *     널리 알려진 도시 이름의 -zhou 만 저우로 적는다 (란저우사우루스, 창저우사우루스).
  *   · 사람·땅 이름과 그 나라 말에서 온 것은 그 말대로 읽는다: Joaquín 호아킨, Newton 뉴턴,
  *     Norell 노렐, Koshi 코시, Sasayama 사사야마, Musankwa 무산콰.
  * 어원은 영어 위키백과의 문서 첫머리에서 확인했습니다.
@@ -37,7 +42,6 @@ window.NAMES_KO = {
   Atlasaurus: "아틀라사우루스",
   Austroraptor: "아우스트로랍토르",
   Baiyinosaurus: "바이이노사우루스",
-  Balaur: "발라우르",
   Bolong: "보롱",
   Bonapartenykus: "보나파르테니쿠스",
   Bustingorrytitan: "부스팅고리티탄",
@@ -62,6 +66,7 @@ window.NAMES_KO = {
   Emiliasaura: "에밀리아사우라",
   Enigmacursor: "에니그마쿠르소르",
   Eoabelisaurus: "에오아벨리사우루스",
+  Eoneophron: "에오네오프론",
   Eopinacosaurus: "에오피나코사우루스",
   Equijubus: "에퀴주부스",           // 라틴어 equus(말) + juba(갈기) — 발견된 마쭝산(馬鬃山)의 뜻을 옮긴 것
   Ferenceratops: "페렌케라톱스",
@@ -86,10 +91,12 @@ window.NAMES_KO = {
   Igai: "이가이",
   Imperobator: "임페로바토르",
   Inawentu: "이나웬투",
+  Infernogallus: "인페르노갈루스",         // 라틴어 infernus(지옥) + gallus(닭)
+  Invictibellatrix: "인빅티벨라트릭스",   // 라틴어 invicta(지지 않는) + bellatrix(여전사)
   Istiorachis: "이스티오라키스",
   Jaculinykus: "자쿨리니쿠스",
   Jakapil: "자카필",
-  Jian: "지안",
+  Jiangxititan: "장시티탄",               // 중국 장시(江西)성
   Jinchuanloong: "진추안롱",
   Jingiella: "징기엘라",
   Joaquinraptor: "호아킨랍토르",
@@ -103,6 +110,7 @@ window.NAMES_KO = {
   Lanzhousaurus: "란저우사우루스",
   Lingwulong: "링우롱",
   Lishulong: "리슈롱",
+  Lophorhothon: "로포로톤",               // 그리스어 lophos(볏) + rhothon(코)
   Lusotitan: "루소티탄",
   Machairoceratops: "마카이로케라톱스",
   Malefica: "말레피카",
@@ -110,7 +118,6 @@ window.NAMES_KO = {
   Manipulonyx: "마니풀로닉스",
   Mantellisaurus: "만텔리사우루스",
   Maraapunisaurus: "마라아푸니사우루스",
-  Meraxes: "메락세스",
   Mesetasaurus: "메세타사우루스",
   Migmanychion: "미그마니키온",
   Minimocursor: "미니모쿠르소르",
@@ -125,30 +132,36 @@ window.NAMES_KO = {
   Newtonsaurus: "뉴턴사우루스",
   Nipponopelta: "니포노펠타",
   Norellraptor: "노렐랍토르",
+  Nyana: "냐나",                          // 코사어로 아들 — ny 는 「냐」 소리
   Obelignathus: "오벨리그나투스",
   Oblitosaurus: "오블리토사우루스",
   Ozraptor: "오즈랍토르",
+  Paludohadros: "팔루도하드로스",
+  Patagotitan: "파타고티탄",
   Paulodon: "파울로돈",
   Pectinodon: "펙티노돈",
   Petrustitan: "페트루스티탄",
   Phosphatotitan: "포스파토티탄",
+  Planicoxa: "플라니콕사",
   Platytholus: "플라티톨루스",
   Plesiolophus: "플레시올로푸스",
   Protathlitis: "프로타틀리티스",
+  Pterolestes: "프테롤레스테스",          // 「오르니톨레스테스」 와 같은 꼴
   Ptychotherates: "프티코테라테스",
   Pulaosaurus: "푸라오사우루스",
   Qianlong: "치안롱",
   Qunkasaura: "쿤카사우라",
+  Rinconraptor: "린콘랍토르",             // 발견된 곳 가까운 마을 린콘(Rincón)
   Sarcosaurus: "사르코사우루스",
   Sasayamagnomus: "사사야마그노무스",
   Sauroposeidon: "사우로포세이돈",
   Siats: "시아츠",
+  Sidersaura: "시데르사우라",             // 라틴어 sidus, sider-(별)
   Spicomellus: "스피코멜루스",
   Stellasaurus: "스텔라사우루스",
   Stenonychosaurus: "스테노니코사우루스",
   Talenkauen: "탈렌카우엔",
   Taleta: "탈레타",
-  Tameryraptor: "타메리랍토르",
   Tawa: "타와",
   Tethyshadros: "테티스하드로스",
   Tharosaurus: "타로사우루스",
@@ -173,5 +186,6 @@ window.NAMES_KO = {
   Yi: "이",
   Yingshanosaurus: "잉샤노사우루스",
   Yuanmouraptor: "위안모우랍토르",
+  Yulong: "위롱",                         // 豫(위, 허난성을 줄여 부르는 말) + 龙(롱)
   Zuul: "주울",
 };

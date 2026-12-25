@@ -10,8 +10,9 @@
  *
  * 공룡이 아닌 그림(익룡·모사사우루스 등)은 TotalDino 가 Dinosauria 분류 밖에 두므로 걸리지 않는다.
  * 위키미디어 공용에서 '부정확' 표시(Inaccurate·Obsolete paleoart)가 붙은 그림은 더하지 않는다.
- * 분류 안에 다른 작가의 그림(「… UDL.png」 — UnexpectedDinoLesson)이 섞여 있어 작가 칸도 본다.
- * 이 도감은 그림 풍을 맞추려고 TotalDino 그림만 쓴다(SOURCES.md).
+ * 분류 안에 다른 작가의 그림이 섞일 수 있어 작가 칸도 본다. 이 도감은 그림 풍을 맞추려고 TotalDino 그림만
+ * 쓴다(SOURCES.md). UnexpectedDinoLesson(「… UDL.png」)은 TotalDino 의 옛 이름이다 — 2025년 7월 30일에
+ * 계정 이름을 바꿨다(위키미디어 공용의 이름 바꾸기 기록).
  *
  * 갓 올린 그림은 아직 분류가 없어 분류만 훑으면 놓친다(2026년 10월에 6종을 놓쳤다). 그래서 작가 이름으로도
  * 찾아 **분류 없는 TotalDino 그림**을 따로 알려 준다. 공룡이 아닌 그림(익룡 등)일 수도 있어 저절로 더하지
@@ -25,6 +26,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const ROSTER_PATH = path.join(ROOT, "tools/roster.js");
 const ROOT_CAT = "Category:Dinosauria paleo-illustrations by TotalDino";
 const UA = "DinosaurCompendium/0.1 (non-commercial kids' encyclopedia)";
+const ARTIST = /TotalDino|UnexpectedDinoLesson/;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function api(params) {
@@ -32,10 +34,11 @@ async function api(params) {
     new URLSearchParams({ ...params, format: "json", formatversion: "2" });
   for (let attempt = 1; attempt <= 6; attempt++) {
     const res = await fetch(url, { headers: { "User-Agent": UA } });
-    if (res.ok) return res.json();
-    if (res.status !== 429 && res.status < 500) throw new Error(`${res.status} ${url}`);
+    const data = res.ok ? await res.json() : null;
+    if (data && !data.error) return data;                  // 위키미디어는 오류도 200 으로 돌려준다
+    if (!data && res.status !== 429 && res.status < 500) throw new Error(`${res.status} ${url}`);
     const wait = Number(res.headers.get("retry-after")) || 10 * attempt;
-    console.warn(`  (${res.status}, ${wait}초 기다림)`);
+    console.warn(`  (${data ? data.error.code : res.status}, ${wait}초 기다림)`);
     await sleep(wait * 1000);
   }
   throw new Error(`계속 실패: ${url}`);
@@ -62,7 +65,7 @@ async function walk() {
         files.set(p.title, {
           title: p.title,
           inaccurate: /Inaccurate|Obsolete/.test((em.Categories && em.Categories.value) || ""),
-          other: !/TotalDino/.test((em.Artist && em.Artist.value) || ""),
+          other: !ARTIST.test((em.Artist && em.Artist.value) || ""),
         });
       }
       if (!d.continue) break;
@@ -104,12 +107,12 @@ async function uncategorized() {
   let cont = {};
   for (;;) {
     const d = await api({
-      action: "query", generator: "search", gsrsearch: '"TotalDino"', gsrnamespace: "6", gsrlimit: "50",
+      action: "query", generator: "search", gsrsearch: '"TotalDino" OR "UnexpectedDinoLesson"', gsrnamespace: "6", gsrlimit: "50",
       prop: "imageinfo", iiprop: "extmetadata", iiextmetadatafilter: "Categories|Artist", ...cont,
     });
     for (const p of (d.query && d.query.pages) || []) {
       const em = (p.imageinfo || [{}])[0].extmetadata || {};
-      if (!/TotalDino/.test((em.Artist && em.Artist.value) || "")) continue;
+      if (!ARTIST.test((em.Artist && em.Artist.value) || "")) continue;
       if (/paleo-illustrations by TotalDino/i.test((em.Categories && em.Categories.value) || "")) continue;
       out.push(p.title.slice(5));
     }
@@ -123,7 +126,7 @@ async function uncategorized() {
 const roster = loadRoster();
 const inRoster = new Set(roster.map((r) => r.genus));
 const fresh = [...byGenus.keys()].filter((g) => !inRoster.has(g)).sort();
-const gone = roster.filter((r) => !byGenus.has(r.genus)).map((r) => r.genus);
+const gone = roster.filter((r) => !byGenus.has(r.genus) && !r.keepFlagged).map((r) => r.genus);
 const skipped = files.filter((f) => f.inaccurate).map((f) => f.title.slice(5));
 const others = files.filter((f) => f.other).map((f) => f.title.slice(5));
 
@@ -136,17 +139,19 @@ const loose = (await uncategorized()).filter((f) => !roster.some((r) => f.starts
 if (loose.length) console.log(`분류 없는 TotalDino 그림 (공룡인지 보고 roster.js 에 손으로): ${loose.join(", ")}`);
 
 if (process.argv.includes("--write") && fresh.length) {
-  /* 명단을 알파벳 차례로 다시 쓴다. 파일 이름이 규칙(「<속> TD.png」)과 다르면 { genus, file } 로. */
+  /* 명단을 알파벳 차례로 다시 쓴다. 파일 이름이 규칙(「<속> TD.png」)과 다르면 { genus, file } 로. 손으로 적은
+     다른 칸(keepFlagged)은 그대로 옮긴다. 목록 속의 주석은 사라지므로 roster.js 의 주석은 머리말에 적는다. */
   const all = [...roster, ...fresh.map((g) => ({ genus: g }))]
     .map((r) => {
       const file = r.file || pick(r.genus, byGenus.get(r.genus) || [`${r.genus} TD.png`]);
-      return file === `${r.genus} TD.png` ? { genus: r.genus } : { genus: r.genus, file };
+      const { file: _, ...rest } = r;
+      return file === `${r.genus} TD.png` ? rest : { ...rest, file };
     })
     .sort((a, b) => a.genus.localeCompare(b.genus));
   const text = fs.readFileSync(ROSTER_PATH, "utf8");
   const head = text.slice(0, text.indexOf("window.ROSTER"));
-  const body = all.map((r) => r.file
-    ? `  { genus: ${JSON.stringify(r.genus)}, file: ${JSON.stringify(r.file)} },`
+  const body = all.map((r) => Object.keys(r).length > 1
+    ? `  { ${Object.entries(r).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} },`
     : `  ${JSON.stringify(r.genus)},`).join("\n");
   fs.writeFileSync(ROSTER_PATH, `${head}window.ROSTER = [\n${body}\n];\n`);
   console.log(`roster.js 에 ${fresh.length}종을 더했다 (전체 ${all.length}종, 알파벳 차례)`);

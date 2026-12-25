@@ -9,7 +9,7 @@ og:image 로 바로 쓰면 투명한 곳이 검게 나오는 앱이 있다(티�
 그래서 사이트와 같은 바탕 위에 그림을 얹은 1200x630 JPEG 를 images/og/ 에 만든다.
 
   images/og/<id>.jpg   개별 공룡 — 위에 그림, 아래에 이름·시대·먹이 태그와 학명·그림 출처
-  images/og/site.jpg   표지 — 목록·이름 맞추기·인기 차트가 함께 쓴다
+  images/og/site.jpg   표지 — 목록·이름 맞히기·인기 차트가 함께 쓴다
 
 바탕·글자·태그 색은 css/styles.css 의 :root · body · .tag 규칙을 옮긴 것이다.
 사이트의 색을 바꾸면 여기도 같이 맞춘다.
@@ -18,7 +18,7 @@ og:image 로 바로 쓰면 투명한 곳이 검게 나오는 앱이 있다(티�
 티니핑 도감은 왼쪽에 정사각 그림, 오른쪽에 이름을 둔다. 공룡 그림은 옆으로 길어(가로:세로
 1.25~4.3, 가운데값 2.6) 정사각 칸에 넣으면 작아진다. 그래서 그림을 위에 넓게 깔고(발끝을 같은
 바닥선에 맞춘다) 이름과 태그를 아래에 둔다 — 목록 카드의 짜임(그림 아래 이름·학명·태그)과 같다.
-이름은 태그 몫을 뺀 폭에 들어갈 때까지 줄인다. 304종 중 280종이 92px 그대로이고,
+이름은 태그 몫을 뺀 폭에 들어갈 때까지 줄인다. 320종 중 296종이 92px 그대로이고,
 가장 긴 미크로파키케팔로사우루스가 68px 이다.
 
 ■ 그림 출처를 카드 안에 적는다
@@ -28,7 +28,7 @@ og:image 로 바로 쓰면 투명한 곳이 검게 나오는 앱이 있다(티�
 
 ■ 표지는 그리지 않고 있는 그림을 쓴다
 처음에는 TotalDino 그림 여러 장을 한쪽으로 함께 걸어가는 무리로 세워 표지를 그렸는데, 그리지 말고
-쓸 만한 그림을 찾기로 했다. TotalDino 는 공룡을 한 마리씩만 그려(324장) 여럿이 함께 나오는 그림이
+쓸 만한 그림을 찾기로 했다. TotalDino 는 공룡을 한 마리씩만 그려 여럿이 함께 나오는 그림이
 없다. 위키미디어 공용에서 자유 라이선스이고 「부정확」 표시가 없는 복원도 가운데, 사냥·싸움이 없는
 밝은 그림을 추려 Durbed 의 「Hell Creek dinosaurs and pterosaurs」(CC BY-SA 3.0)를 골랐다.
 티라노사우루스·트리케라톱스·안킬로사우루스처럼 아이들이 아는 공룡이 흰 바탕에 모여 있어, 바탕 없이
@@ -162,9 +162,9 @@ def era_of(d):
     return next((e for e in ERAS if (d.get("period") or "").startswith(e)), None)
 
 
-def credit_text(licenses):
+def credit_text(artist, license_):
     """SOURCES.md 의 표시 형식 — 「그림: 작가 · 라이선스 · 위키미디어 공용」"""
-    return "그림: TotalDino · " + " · ".join(licenses) + " · 위키미디어 공용"
+    return "그림: %s · %s · 위키미디어 공용" % (artist, license_)
 
 
 def chips_width(items, size):
@@ -227,7 +227,7 @@ def build_card(d):
     draw_chips(img, W - PAD - cw, ROW1, items, CHIP)
 
     draw_oblique(img, PAD, ROW2, d["genus"], font(34, SEMI), INK_SOFT + (255,))
-    credit = credit_text([d["image"]["license"]])
+    credit = credit_text(d["image"]["artist"], d["image"]["license"])
     fc = font(21, MED)
     cb = fc.getbbox(credit)
     dr.text((W - PAD - cb[2], ROW2 - (cb[1] + cb[3]) / 2), credit, font=fc, fill=INK_SOFT)
@@ -259,7 +259,7 @@ def build_cover():
     w = round(art.width * COVER_ART_H / art.height)
     img.paste(scaled(art, w, COVER_ART_H), ((W - w) // 2, 0))
 
-    credit = "그림: %s · %s · 위키미디어 공용" % (COVER_ARTIST, COVER_LICENSE)
+    credit = credit_text(COVER_ARTIST, COVER_LICENSE)
     fc = font(17, MED)
     cb = fc.getbbox(credit)
     # 메신저가 위아래를 조금 잘라 보여 줘도 남도록 여백의 아래쪽이 아니라 위쪽에 둔다
@@ -268,9 +268,12 @@ def build_cover():
 
 
 def save_if_changed(img, path):
-    """같은 내용이면 쓰지 않는다 — 아이클라우드가 같은 파일을 다시 올리지 않게."""
+    """같은 내용이면 쓰지 않는다 — 아이클라우드가 같은 파일을 다시 올리지 않게.
+
+    subsampling=0: JPEG 는 보통 색을 가로세로 절반으로 줄여 적어 색 글자와 태그의 가장자리가 번진다.
+    그대로 적으면 한 장이 62KB 에서 78KB 로 늘지만 글자가 또렷하다."""
     buf = io.BytesIO()
-    img.convert("RGB").save(buf, "JPEG", quality=88, optimize=True, progressive=True)
+    img.convert("RGB").save(buf, "JPEG", quality=88, subsampling=0, optimize=True, progressive=True)
     data = buf.getvalue()
     if os.path.exists(path):
         with open(path, "rb") as f:

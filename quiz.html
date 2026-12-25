@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>공룡 도감 - 이름 맞추기</title>
-  <meta name="description" content="쉬움·보통·어려움 세 가지 난도로 공룡 이름을 맞혀 보세요.">
+  <title>공룡 도감 - 이름 맞히기</title>
+  <meta name="description" content="쉬움, 보통, 어려움 가운데 하나를 골라 공룡 이름을 맞혀 보세요.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="공룡 도감">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="공룡 도감 - 이름 맞추기">
-  <meta property="og:description" content="쉬움·보통·어려움 세 가지 난도로 공룡 이름을 맞혀 보세요.">
+  <meta property="og:title" content="공룡 도감 - 이름 맞히기">
+  <meta property="og:description" content="쉬움, 보통, 어려움 가운데 하나를 골라 공룡 이름을 맞혀 보세요.">
   <meta property="og:url" content="https://elsewon.github.io/DinosaurCompendium/quiz.html">
   <meta property="og:image" content="https://elsewon.github.io/DinosaurCompendium/images/og/site.jpg">
   <meta property="og:image:width" content="1200">
@@ -27,8 +27,8 @@
         <span>공룡 도감</span>
       </a>
       <nav class="nav">
-        <a href="#" data-random title="아무 공룡이나 보여줘!">🎲<span class="nav-label"> 아무 공룡</span></a>
-        <a href="quiz.html" class="active">🧩 이름 맞추기</a>
+        <a href="#" data-random title="아무 공룡이나 보여 줘!">🎲<span class="nav-label"> 아무 공룡</span></a>
+        <a href="quiz.html" class="active">🧩 이름 맞히기</a>
         <a href="rank.html">🏆 인기 차트</a>
       </nav>
       <a class="sibling" href="https://elsewon.github.io/TeeniepingCompendium/" title="티니핑 도감">
@@ -39,23 +39,23 @@
   </header>
 
   <main class="wrap quiz">
-    <h1>이름 맞추기</h1>
+    <h1>이름 맞히기</h1>
 
     <!-- 난도 선택 화면. 칸 오른쪽 끝(.c)에 오늘·누적 도전수를 js/quiz.js 가 적는다 (통계 서버가 켜져 있을 때) -->
     <div class="difficulty-screen" id="difficultyScreen">
       <button class="diff-card" data-mode="easy">
         <span class="emoji">🍭</span>
-        <span class="txt"><span class="t">쉬움</span><span class="d">유명한 공룡 · 선택지 3개 중에 고르기</span></span>
+        <span class="txt"><span class="t">쉬움</span><span class="d">유명한 공룡 · 이름 셋 중에서 고르기</span></span>
         <span class="c" data-count="easy"></span>
       </button>
       <button class="diff-card" data-mode="normal">
         <span class="emoji">🍨</span>
-        <span class="txt"><span class="t">보통</span><span class="d">유명한 공룡</span></span>
+        <span class="txt"><span class="t">보통</span><span class="d">유명한 공룡 · 그림만 보고 맞히기</span></span>
         <span class="c" data-count="normal"></span>
       </button>
       <button class="diff-card" data-mode="hard">
         <span class="emoji">😎</span>
-        <span class="txt"><span class="t">어려움</span><span class="d">모든 공룡</span></span>
+        <span class="txt"><span class="t">어려움</span><span class="d">모든 공룡 · 그림만 보고 맞히기</span></span>
         <span class="c" data-count="hard"></span>
       </button>
     </div>
@@ -65,11 +65,11 @@
       <div class="pop-body">
         <span class="emoji" aria-hidden="true">🎤</span>
         <h2 id="micNoteTitle">마이크를 켤게요</h2>
-        <p>마이크를 사용하면 공룡 이름을 말해서 맞출 수 있습니다.
-           마이크를 끄려면 마이크 버튼을 누르거나 페이지를 벗어나면 됩니다.</p>
+        <p>공룡 이름을 말로 맞힐 수 있어요.
+           마이크 버튼을 누르거나 다른 화면으로 가면 마이크가 꺼져요.</p>
         <div class="quiz-btns">
-          <button class="btn btn-ghost" id="micSkip" type="button">싫어요</button>
-          <button class="btn btn-primary" id="micOk" type="button">좋아요</button>
+          <button class="btn btn-ghost" id="micSkip" type="button">안 켤래요</button>
+          <button class="btn btn-primary" id="micOk" type="button">켤래요</button>
         </div>
       </div>
     </dialog>
@@ -78,12 +78,12 @@
     <dialog class="pop" id="speakNote" aria-labelledby="speakNoteTitle" tabindex="-1">
       <div class="pop-body">
         <span class="emoji" aria-hidden="true">🔊</span>
-        <h2 id="speakNoteTitle">선택지를 읽어줄게요</h2>
-        <p>문제가 나올 때마다 선택지 3개의 이름을 차례로 읽어 줍니다.
-           아니면 이름 옆 스피커 버튼을 하나하나 눌러서 들을 수 있습니다.</p>
+        <h2 id="speakNoteTitle">이름을 읽어 줄게요</h2>
+        <p>문제마다 이름 세 개를 차례로 읽어 줄게요.
+           이름 옆 스피커 버튼을 눌러도 들을 수 있어요.</p>
         <div class="quiz-btns">
-          <button class="btn btn-ghost" id="speakSkip" type="button">싫어요</button>
-          <button class="btn btn-primary" id="speakOk" type="button">좋아요</button>
+          <button class="btn btn-ghost" id="speakSkip" type="button">안 들을래요</button>
+          <button class="btn btn-primary" id="speakOk" type="button">들을래요</button>
         </div>
       </div>
     </dialog>
@@ -108,15 +108,14 @@
     <p class="stats" id="statsBox" hidden>
       <a class="stats-link" href="stats.html">방문 통계</a> · <span id="stats"></span>
     </p>
-    <p><a href="mailto:papa.dino@icloud.com">papa.dino@icloud.com</a> · 2026 · 딸에게 보여 주려고 만든 공룡 도감입니다. 광고나 후원 등 어떤 형태의 수익화도 하지 않습니다.</p>
+    <p><a href="mailto:papa.dino@icloud.com">papa.dino@icloud.com</a> · 2026 · 딸에게 보여 주려고 만든 공룡 도감입니다. 광고도 후원도 받지 않고, 이 사이트로 돈을 벌지 않습니다.</p>
     <p>공룡 그림: <a href="https://commons.wikimedia.org/wiki/User:TotalDino" rel="noopener" target="_blank">TotalDino</a>
        (<a href="https://commons.wikimedia.org/wiki/Category:Dinosauria_paleo-illustrations_by_TotalDino" rel="noopener" target="_blank">위키미디어 공용</a>)
-       — 그림마다 라이선스(CC BY 4.0 · CC BY-SA 4.0 · CC0)가 달라 공룡마다 페이지에 적었습니다.</p>
+       — 그림마다 라이선스(CC BY 4.0 · CC BY-SA 4.0 · CC0)가 달라서 공룡 페이지에 하나하나 적어 두었습니다. 그림은 크기와 파일 형식만 바꾸었습니다.</p>
     <p>자료: <a href="https://www.wikidata.org" rel="noopener" target="_blank">위키데이터</a> (CC0) ·
        <a href="https://en.wikipedia.org" rel="noopener" target="_blank">영어 위키백과</a>
        (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" rel="noopener" target="_blank">CC BY-SA 4.0</a>) ·
-       <a href="https://paleobiodb.org" rel="noopener" target="_blank">The Paleobiology Database</a>
-       (<a href="https://creativecommons.org/licenses/by/4.0/deed.ko" rel="noopener" target="_blank">CC BY 4.0</a>)</p>
+       <a href="https://paleobiodb.org" rel="noopener" target="_blank">The Paleobiology Database</a> (CC0)</p>
   </footer>
 
   <script src="data/dinosaurs.js"></script>

@@ -24,31 +24,24 @@ function tagsHTML(d) {
 }
 
 /* ===== 살았던 때 =====
-   range 는 백만 년 전 숫자다(data/dinosaurs.js). 아이에게는 「6,900만 년 전」처럼
-   만·억 단위로 읽어 준다. 1억을 넘으면 「1억 5,560만」. */
+   range 는 백만 년 전 숫자다(data/dinosaurs.js). 아이에게는 「6,900만 년 전」처럼 만·억 단위로, 백만 년에서
+   끊어 읽어 준다 — 「1억 2,577만 년 전」 은 알아듣기 어렵고, 그만큼 꼭 맞는 값도 아니다. */
 function man(ma) {
-  const n = Math.round(ma * 100);                     // 만 년 단위
+  const n = Math.round(ma) * 100;                     // 만 년 단위
   const eok = Math.floor(n / 10000), rest = n % 10000;
   if (!eok) return n.toLocaleString("ko-KR") + "만";
   return eok + "억" + (rest ? " " + rest.toLocaleString("ko-KR") + "만" : "");
 }
-/* 시작과 끝이 같은 범위 — 위키백과 정보상자에 값이 하나뿐인 공룡({{fossil_range|73}})이다.
-   「1억 620만 년 전부터 1억 620만 년 전까지」 처럼 같은 말을 되풀이하지 않고 한 때로 적는다. */
-const onePoint = (r) => man(r.start) === man(r.end);
-/* 「6,900만~6,600만 년 전」 — 짧게 적는 자리(카드 밑, 정답 행)용 */
-function rangeShort(r) {
-  if (!r) return "";
-  return onePoint(r) ? `${man(r.start)} 년 전` : `${man(r.start)}~${man(r.end)} 년 전`;
-}
-/* 「약 6,900만 년 전부터 6,600만 년 전까지」 — 문장으로 읽어 주는 자리용. 한 때면 「약 1억 620만 년 전에」.
-   부르는 쪽이 뒤에 「살았어요」 를 붙인다. 물결(~)을 쓰지 않는다 — 음성 합성기가 기호 이름을 그대로 읽어 버린다. */
+/* 「약 6,900만 년 전부터 6,600만 년 전까지예요.」 — 시작과 끝이 같으면 「약 1억 600만 년 전이에요.」
+   물결(~)을 쓰지 않는다 — 음성 합성기가 기호 이름을 그대로 읽어 버린다. */
 function rangeSentence(r) {
-  if (!r) return "";
-  return onePoint(r) ? `약 ${man(r.start)} 년 전에` : `약 ${man(r.start)} 년 전부터 ${man(r.end)} 년 전까지`;
+  const from = man(r.start), to = man(r.end);
+  return from === to ? `약 ${from} 년 전이에요.` : `약 ${from} 년 전부터 ${to} 년 전까지예요.`;
 }
 
-/* 그림 주소. 목록처럼 작게 여럿 보이는 곳은 가로 480px WebP 썸네일을, 개별 페이지·퀴즈처럼
-   크게 보이는 곳은 가로 1280px WebP 를 쓴다 (size 는 호출부가 넘기는 표시 폭).
+/* 그림 주소. 목록처럼 작게 여럿 보이는 곳은 가로 720px WebP 썸네일을, 개별 페이지·퀴즈처럼
+   크게 보이는 곳은 가로 1920px WebP 를 쓴다 (size 는 호출부가 넘기는 표시 폭). 화면에 보이는 폭보다 넉넉한 것은
+   아이폰 화면이 한 점에 셋씩 찍고, 아이가 두 손가락으로 벌려 크게 보기 때문이다.
    ?v=<그림 해시> — 그림을 고쳐 배포했을 때 브라우저가 캐시된 옛 그림을 계속 보여 주는 것을
    막는다. 그림이 그대로면 해시도 그대로라 캐시가 유지된다.
    퀴즈가 다음 문제의 그림을 미리 받아 둘 때도 이 주소를 써야 캐시가 맞는다. */
@@ -138,7 +131,7 @@ function showToast(msg, anchor) {
   // 방금 붙인 요소는 한 프레임 뒤에 클래스를 줘야 전환 효과가 살아난다
   requestAnimationFrame(() => box.classList.add("show"));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => box.classList.remove("show"), 2000);
+  toastTimer = setTimeout(() => box.classList.remove("show"), Math.max(2000, msg.length * 100));   // 긴 말은 읽을 만큼
 }
 
 /* ===== 통계 요청의 시간 제한 =====
@@ -228,10 +221,11 @@ function pushUtterance(u) {
   try { synth.resume(); } catch { /* 없는 브라우저도 있다 */ }
 }
 
-/* 소리로 낼 글로 다듬는다. 물결(~)과 가운뎃점(·)은 엔진이 기호 이름을 읽거나 머뭇거리므로
-   빈칸으로 바꾼다. 화면의 글은 그대로다. */
+/* 소리로 낼 글로 다듬는다. 물결(~)·가운뎃점(·)·낫표(「」)는 엔진이 기호 이름을 읽거나 머뭇거리므로
+   빈칸으로 바꾼다. 다만 낫표 뒤의 조사는 앞말에 붙어 있어야 자연스럽다 — 「도마뱀」이라는 → 도마뱀이라는.
+   화면의 글은 그대로다. */
 function forSpeech(text) {
-  return String(text).replace(/[~·]/g, " ").replace(/\s+/g, " ").trim();
+  return String(text).replace(/」/g, "").replace(/[~·「]/g, " ").replace(/\s+/g, " ").trim();
 }
 
 /* 한 낱말(또는 한 칸의 글)을 읽는다. 멈추는 일은 하지 않는다 — 이어 읽기가 제 차례를
@@ -269,7 +263,7 @@ function speakOne(text, btn, onDone) {
   pushUtterance(u);
 }
 
-function speakText(text, btn) {
+function speakText(text, btn, onDone) {
   const synth = window.speechSynthesis;
   if (!synth || !text) return;
   const again = speakingBtn != null && speakingBtn === btn;
@@ -278,11 +272,11 @@ function speakText(text, btn) {
   // 소리가 없어 멈추지 않으면, 새 글을 읽은 뒤 남은 이름을 마저 읽었다.
   if (speakingBtn || synth.speaking || seriesTimer) stopSpeaking();
   if (again) return;              // 같은 버튼을 다시 누른 것 = 멈추기
-  speakOne(text, btn);
+  speakOne(text, btn, onDone);
 }
 
 /* iOS 사파리는 첫 발화를 누른 흐름 안에서 해야 그 뒤의 발화를 허용한다. 선택지 이어 읽기와
-   이름 맞추기의 정답 읽기는 첫 발화가 흐름 밖(텀 뒤·3초 뒤)이라, 누른 그 순간 소리 없는
+   이름 맞히기의 정답 읽기는 첫 발화가 흐름 밖(텀 뒤·3초 뒤)이라, 누른 그 순간 소리 없는
    발화를 흘려 엔진을 깨워 둔다. 맥에는 이 제한이 없어 맥에서만 재 보면 놓친다. */
 function primeSpeech() {
   const synth = window.speechSynthesis;
@@ -294,7 +288,7 @@ function primeSpeech() {
   } catch { /* 못 깨워도 버튼 누르기는 그대로 된다 */ }
 }
 
-/* 이름 여럿을 텀을 두고 차례로 읽는다 (이름 맞추기의 선택지 셋, 인기 차트의 순위 목록).
+/* 이름 여럿을 텀을 두고 차례로 읽는다 (이름 맞히기의 선택지 셋, 인기 차트의 순위 목록).
    items 는 { text, btn } 목록 — btn 을 주면 읽는 동안 그 버튼이 펄스로 뛴다.
    쉬는 참이 있어야 아이가 방금 들은 이름을 그림과 맞춰 볼 틈이 생긴다.
    btn 은 이어 읽기를 켠 버튼이다 (인기 차트의 순위 제목 옆). 마지막 이름을 다 읽을 때까지 뛰고,
@@ -350,7 +344,7 @@ document.addEventListener("click", (e) => {
 
 /* 목소리를 낼 수 없는 브라우저에서는 버튼을 아예 감춘다 (css 의 .no-tts).
    페이지를 열 때 합성기를 미리 깨우지는 않는다 — 맥 사파리는 합성기가 이미 깨어 있는 상태에서
-   만든 첫 AudioContext 에 큰 출력 버퍼를 줘서, 이름 맞추기의 비프가 화면보다 늦게 났다
+   만든 첫 AudioContext 에 큰 출력 버퍼를 줘서, 이름 맞히기의 비프가 화면보다 늦게 났다
    (티니핑 도감에서 찾은 원인). */
 if (typeof document !== "undefined" && document.documentElement && !window.speechSynthesis) {
   document.documentElement.classList.add("no-tts");

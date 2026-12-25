@@ -5,12 +5,12 @@
  * 통계 서버 주소는 js/stats.js 의 STATS_API 하나를 함께 쓴다 — 비어 있으면 묻지 않고 그렇다고 적는다.
  *
  * 기간은 주·월 둘이고 달력 기준이다 — 주는 월요일 시작, 월은 1일 시작(모두 한국 시각).
- * 일간은 두지 않는다. 하루치는 표본이 너무 적어 한두 번의 조회로 순위가 뒤집힌다.
+ * 일간은 두지 않는다. 하루치는 표본이 너무 적어 한두 번만 봐도 순위가 뒤집힌다.
  * 이전/다음 기간은 여기서 날짜를 계산해 at 으로 넘긴다.
  *
  * 첫 화면은 집계가 끝난 직전 기간을 연다. 이번 기간은 아직 차오르는 중이라
  * 순위가 하루에도 뒤집히고, 다 채워진 쪽이 견주어 볼 것이 많다. 이번 기간에는
- * 다음(›) 한 번으로 가고, 그때는 기간 이름 옆에 (집계중) 이 붙는다.
+ * 다음(›) 한 번으로 가고, 그때는 기간 이름 옆에 (세는 중) 이 붙는다.
  */
 const el = {
   periodTabs: document.getElementById("periodTabs"),
@@ -22,10 +22,10 @@ const el = {
 };
 
 /* 줄 세우는 기준 두 가지. 화면에 나오는 차례이자 행 안의 숫자 차례이기도 하다.
-   들인 수고가 적은 것부터 — 조회는 열기만 해도 오르고, 좋아요는 기기당 한 번뿐이라
+   들인 수고가 적은 것부터 — 본 횟수는 열기만 해도 오르고, 좋아요는 기기당 한 번뿐이라
    더 진심에 가깝다 (worker/counter.js 의 SCORE 와 같은 차례). */
 const SORTS = [
-  { key: "visit", label: "조회" },
+  { key: "visit", label: "본 횟수" },
   { key: "like", label: "좋아요" },
 ];
 
@@ -55,35 +55,28 @@ function seoulNow(period) {
 }
 
 /* 첫 화면에 열 기간 — 집계가 끝난 직전 것. 기기 시계가 어긋나 엉뚱한 기간을 물어도
-   (집계중) 표시는 응답의 now 로 가리므로 표시까지 함께 틀리지는 않는다. */
+   (세는 중) 표시는 응답의 now 로 가리므로 표시까지 함께 틀리지는 않는다. */
 const defaultAt = (period) => shift(period, seoulNow(period), -1);
 
-/* ISO 8601 주 번호. 그 주의 목요일이 속한 해가 그 주의 연도다 —
-   그래서 2024-12-30 월요일은 "2025년 1주", 2026-12-28 은 "2026년 53주" 가 된다. */
-function isoWeek(mondayIso) {
-  const thu = new Date(day(mondayIso).getTime() + 3 * 86400000);
-  const year = thu.getUTCFullYear();
-  const week = Math.floor((thu.getTime() - Date.UTC(year, 0, 1)) / 86400000 / 7) + 1;
-  return `${year}년 ${week}주`;
-}
-
+/* 기간 이름 — 「12월 14일~20일」, 「12월 28일~1월 3일」, 「12월」. 올해가 아니면 앞에 해를 붙인다. */
 function rangeLabel(period, at) {
-  if (period === "month") {
-    const [y, m] = at.split("-");
-    return `${y}년 ${Number(m)}월`;
-  }
-  return isoWeek(at);
+  const [y, m] = at.split("-").map(Number);
+  const year = y === Number(seoulNow("month").slice(0, 4)) ? "" : `${y}년 `;
+  if (period === "month") return `${year}${m}월`;
+  const from = day(at), to = new Date(from.getTime() + 6 * 86400000);
+  const until = (to.getUTCMonth() === from.getUTCMonth() ? "" : `${to.getUTCMonth() + 1}월 `) + `${to.getUTCDate()}일`;
+  return `${year}${m}월 ${from.getUTCDate()}일~${until}`;
 }
 
 /* ── 그리기 ──────────────────────────────────── */
 /* 직전 기간 대비 오르내림. 비교할 기록이 없으면 delta 자체가 오지 않는데,
    그때도 빈 칸을 내보낸다 — 순위 숫자 아래 자리를 늘 같은 높이로 잡아 두어야
    숫자가 그림과 수직 가운데에 그대로 선다 (css 의 .rank-no 참고).
-   "신규" 는 직전 기간 이 차트(10 위)에 없던 줄이다 — 그 아래에 있었든
+   "새로" 는 직전 기간 이 차트(10 위)에 없던 줄이다 — 그 아래에 있었든
    기록이 아예 없었든, 이번에 처음 이름을 올린 것은 마찬가지다. */
 function deltaHTML(row) {
   if (!("delta" in row)) return `<em class="rank-delta"></em>`;
-  if (row.was == null) return `<em class="rank-delta new">신규</em>`;
+  if (row.was == null) return `<em class="rank-delta new">새로</em>`;
   if (row.delta === 0) return `<em class="rank-delta same">–</em>`;
   return row.delta > 0
     ? `<em class="rank-delta up">▲${row.delta}</em>`
@@ -101,7 +94,7 @@ function rowHTML(row, no, tied, sort) {
   // 두 값을 다 보여 주되, 그 목록이 줄 세우는 값을 맨 위에 굵게 놓는다.
   // 순위가 그 값으로 매겨지니 눈이 먼저 닿는 자리에 있어야 한다.
   // 아래 줄(다른 값)은 곁들이면서, 같은 값에서 순위가 갈릴 때 그 까닭이 되어 준다 —
-  // 좋아요가 나란히 5인데 순위가 다르면 그 아래 조회수가 다르다.
+  // 좋아요가 나란히 5인데 순위가 다르면 그 아래 본 횟수가 다르다.
   const nums = [...SORTS.filter((s) => s.key === sort), ...SORTS.filter((s) => s.key !== sort)]
     .map(({ key, label }) =>
       `<span>${label} ${key === sort ? `<b>${n(row[key])}</b>` : n(row[key])}</span>`)
@@ -129,9 +122,9 @@ function rowHTML(row, no, tied, sort) {
   </div>`;
 }
 
-function fill(box, rows, sort, what) {
+function fill(box, rows, sort) {
   if (!rows || !rows.length) {
-    box.innerHTML = `<div class="empty">이 기간에는 ${what} 기록이 없어요 🌱</div>`;
+    box.innerHTML = `<div class="empty">이때는 기록이 없어요 🌱</div>`;
   } else {
     // 공동 순위는 화면에 나온 줄끼리만 견준다. 10위가 차트 밖 11번째 줄과 나란해도
     // 화면의 10위가 하나뿐이면 공동이라 하지 않는다 — 보이는 것과 같게 읽는다.
@@ -156,13 +149,16 @@ function render(data) {
   // 이번 기간은 숫자가 아직 차오르는 중이라 순위가 굳지 않았다 — 기간 이름 옆에 그렇게 적는다.
   // at 과 now 모두 서버가 준 값이라 보는 기기의 시계와 어긋나도 이 표시는 틀리지 않는다.
   el.range.innerHTML = rangeLabel(data.period, data.at)
-    + (data.at === now ? ` <em class="rank-live">(집계중)</em>` : "");
+    + (data.at === now ? ` <em class="rank-live">(세는 중)</em>` : "");
   el.next.disabled = data.at >= now;
 
-  SORTS.forEach(({ key, label }) => fill(el[key], data[key], key, label));
+  SORTS.forEach(({ key }) => fill(el[key], data[key], key));
 }
 
+/* 늦게 온 답이 새 답을 덮지 않게, 마지막에 부른 것만 그린다 */
+let loadId = 0;
 async function load() {
+  const id = ++loadId;
   stopSpeaking();                 // 줄이 통째로 바뀐다 — 읽던 이름의 버튼이 사라지므로 읽기도 멈춘다
   // 제목 옆 버튼도 끈다 — 읽을 줄이 없다. 서버가 꺼져 있거나 못 불러오면 그대로 꺼져 있다
   SORTS.forEach(({ key }) => { readAll[key].disabled = true; });
@@ -180,9 +176,10 @@ async function load() {
   try {
     const res = await fetch(`${STATS_API}/rank?period=${state.period}${at}&limit=10`,
       { mode: "cors", cache: "no-store", signal: timeoutSignal(STATS_TIMEOUT) });
-    render(res.ok ? await res.json() : null);
+    const data = res.ok ? await res.json() : null;
+    if (id === loadId) render(data);
   } catch {
-    render(null);
+    if (id === loadId) render(null);
   }
 }
 
@@ -218,7 +215,7 @@ el.next.addEventListener("click", () => {
 const readAll = {};
 SORTS.forEach(({ key, label }) => {
   const head = el[key].closest("section").querySelector("h2");
-  head.insertAdjacentHTML("beforeend", speakListBtnHTML(`${label} 순위 읽어 주기`));
+  head.insertAdjacentHTML("beforeend", speakListBtnHTML(`${label} 순위 듣기`));
   const btn = head.lastElementChild;
   readAll[key] = btn;
   btn.addEventListener("click", () => speakSeries(

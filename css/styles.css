@@ -98,10 +98,11 @@ a { color: inherit; text-decoration: none; }
 
 /* 짧은 알림 — 누른 버튼 바로 아래에 잠깐 떴다 사라진다 (자리는 showToast 가 잡는다) */
 .toast {
-  position: fixed; top: 0; right: 0;
+  position: fixed; top: 0; right: 0; left: 12px;
   z-index: 100; pointer-events: none;
-  white-space: nowrap;
-  padding: 10px 16px; border-radius: 999px;
+  /* 누른 단추의 오른쪽 끝에 맞추고, 긴 말은 화면 안에서 접는다 */
+  width: fit-content; margin-left: auto; word-break: keep-all;
+  padding: 10px 16px; border-radius: 20px;
   background: rgba(38, 51, 40, 0.93); color: #fff;
   font-size: 13.5px; font-weight: 700; line-height: 1.4;
   box-shadow: var(--shadow);
@@ -243,7 +244,7 @@ a { color: inherit; text-decoration: none; }
 .card-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .card .speak-btn { position: relative; z-index: 2; }
 .card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
-/* 공룡 그림은 옆으로 길다(가로:세로 = 약 1.7~3.3). 칸을 2:1 로 두고 contain 으로 담아
+/* 공룡 그림은 옆으로 길다(가로:세로 = 약 1.25~4.3). 칸을 2:1 로 두고 contain 으로 담아
    어떤 비율이든 잘리지 않고 칸 높이가 고르게 한다. */
 .card .thumb img {
   width: 92%; height: auto; margin: 4% auto 0; display: block;
@@ -271,6 +272,7 @@ a { color: inherit; text-decoration: none; }
 .tag.diet-잡식 { background: #ece1f6; color: #6a3d90; }
 
 .empty { text-align: center; padding: 60px 20px; color: var(--ink-soft); font-weight: 700; }
+.empty.asks { padding: 14px 16px 2px; }      /* 바로 아래에 고를 카드가 온다 */
 
 /* ===== 개별 페이지 ===== */
 /* 세로 여백만 준다. padding 단축 속성을 쓰면 .wrap 의 좌우 여백까지 0 이 된다. */
@@ -303,11 +305,11 @@ a { color: inherit; text-decoration: none; }
 .info-block .note { color: var(--ink-soft); font-size: 14px; }
 .info-block a { color: var(--green-ink); font-weight: 700; text-decoration: underline; }
 
-/* ===== 조회·좋아요 띠 (개별 페이지) =====
+/* ===== 본 횟수·좋아요 띠 (개별 페이지) =====
    카드 맨 아래를 가로지르는 띠 둘. 그림·이름과 한 덩어리로 읽히고 누르는 자리가 카드 폭만큼
    넓다(작은 손으로 누르는 페이지라 면적이 곧 쓰기 쉬움이다). .detail-card 가 overflow: hidden 이라
-   아래 모서리는 알아서 둥글게 잘린다. 인기 차트가 조회·좋아요를 나란히 세우니 여기서도 같은
-   차례로 쌓는다 — 조회는 읽기만 하는 값이라 버튼이 아니고 색이 차분하다.
+   아래 모서리는 알아서 둥글게 잘린다. 인기 차트가 본 횟수·좋아요를 나란히 세우니 여기서도 같은
+   차례로 쌓는다 — 본 횟수는 읽기만 하는 값이라 버튼이 아니고 색이 차분하다.
    둘 다 숫자를 받아 온 뒤에야 나타난다(js/stats.js · js/page.js). [hidden] 은 UA 스타일이라
    아래 display 에 밀리므로 다시 끈다 — 통계 서버 없이 눌러도 아무 일이 없는 버튼이 남지 않게. */
 .view-bar, .like-btn {
@@ -330,8 +332,8 @@ a { color: inherit; text-decoration: none; }
 
 /* ===== 퀴즈 페이지 ===== */
 .quiz { padding-block: 26px 70px; text-align: center; }   /* 좌우는 .wrap 이 담당 */
-/* 페이지 제목 — 이름 맞추기·인기 차트·방문 통계가 같은 지정값을 쓴다(폰은 아래 720px 에서 24px).
-   인기 차트·통계는 한때 브라우저 기본(32px, 폰도 32px)에 맡겼는데, 폰에서 줄일 수 없고 이름 맞추기와
+/* 페이지 제목 — 이름 맞히기·인기 차트·방문 통계가 같은 지정값을 쓴다(폰은 아래 720px 에서 24px).
+   인기 차트·통계는 한때 브라우저 기본(32px, 폰도 32px)에 맡겼는데, 폰에서 줄일 수 없고 이름 맞히기와
    크기가 엇갈렸으며 브라우저가 기본값을 바꾸면 따라 바뀐다. 티니핑 도감도 같은 값으로 맞췄다. */
 .quiz h1, .rank h1, .chart-page h1 { font-size: 30px; margin: 0 0 6px; }
 /* 난도 칸·난도 표시줄·문제 칸이 모두 같은 폭이다. 화면을 오갈 때 틀은 그대로 있고 내용만
@@ -574,7 +576,7 @@ a { color: inherit; text-decoration: none; }
 .rank-tabs .chip.active { background: var(--green); border-color: var(--green); color: #fff; }
 .chart-actions .chip:disabled { opacity: .35; cursor: default; }
 .rank-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 16px 0 14px; }
-/* 폭은 가장 긴 이름('2026년 53주 (집계중)')에 맞춰 잡는다. 좁게 두면 (집계중) 이 붙고
+/* 폭은 가장 긴 이름('12월 28일~1월 3일 (세는 중)')에 맞춰 잡는다. 좁게 두면 (세는 중) 이 붙고
    떨어질 때마다 양옆 화살표가 들썩인다. */
 .rank-range {
   color: var(--ink); font-size: 15px; font-weight: 800;
@@ -597,7 +599,7 @@ a { color: inherit; text-decoration: none; }
 }
 .rank-arrow:hover:not(:disabled) { border-color: var(--green); color: var(--green-ink); }
 .rank-arrow:disabled { opacity: .35; cursor: default; }
-/* 조회·좋아요 순위 — 좁은 화면에서는 한 단으로 위에서 아래로. 한 단의 폭은 퀴즈 칸과 같은 520px —
+/* 본 횟수·좋아요 순위 — 좁은 화면에서는 한 단으로 위에서 아래로. 한 단의 폭은 퀴즈 칸과 같은 520px —
    공룡 그림이 옆으로 길고 이름도 길어 티니핑 도감(430px)보다 넓게 잡는다. 한 단이 500px 넘게
    나오는 폭(500 × 2 + 사이 24 + .wrap 좌우 여백 20 × 2 = 1064)부터는 나란히 놓아 한 화면에서 견준다.
    .wrap 의 안쪽이 1040px 까지라 두 단은 각각 500~508px 이다. */
@@ -639,7 +641,7 @@ a { color: inherit; text-decoration: none; }
    (js/rank.js 가 빈 <em> 을 내보낸다). */
 .rank-no {
   --delta-h: 13px;
-  width: 38px; flex: 0 0 auto;       /* "10"과 "신규"가 들어갈 만큼 */
+  width: 38px; flex: 0 0 auto;       /* "10"과 "새로"가 들어갈 만큼 */
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .rank-no::before { content: ""; flex: 0 0 var(--delta-h); }
@@ -682,10 +684,10 @@ a { color: inherit; text-decoration: none; }
    통과한 세 색이다. 사이트의 초록과 겹치지 않는다. */
 .chart-page {
   --series-1: #2a78d6;   /* 목록 */
-  --series-2: #eb6834;   /* 이름 맞추기 */
+  --series-2: #eb6834;   /* 이름 맞히기 */
   --series-3: #1baf7a;   /* 인기 차트 */
 }
-/* 맨 위 요약 숫자 — 영역마다 묶음 하나씩(전체·목록·이름 맞추기·인기 차트), 그 안에 오늘·누적 두 줄.
+/* 맨 위 요약 숫자 — 영역마다 묶음 하나씩(전체·목록·이름 맞히기·인기 차트), 그 안에 오늘·누적 두 줄.
    넷을 한 줄에, 좁으면 2×2 로 접는다. 티니핑 도감처럼 auto-fit(최소 148px)으로 두면 그 사이 폭
    (가로 약 480~660px)에서 3 + 1 로 하나가 홀로 남았다. */
 .tiles {
@@ -848,7 +850,7 @@ a { color: inherit; text-decoration: none; }
   .rank-nums { font-size: 12px; }
 }
 
-/* 내비가 셋(아무 공룡·이름 맞추기·인기 차트)이 되면서 「공룡 도감」 글자를 감춰도(위 720px) 375px 폰 한 줄을
+/* 내비가 셋(아무 공룡·이름 맞히기·인기 차트)이 되면서 「공룡 도감」 글자를 감춰도(위 720px) 375px 폰 한 줄을
    꼭 채워 360px 이하에서는 넘쳤다 — 「🎲 아무 공룡」 은 주사위만 남긴다. 주사위가 곧 '아무거나' 라는 뜻이고,
    글자는 화면에서만 감춰 화면 낭독기는 그대로 읽는다. 사이 간격도 좁혀 320px 폰까지 한 줄에 둔다. */
 @media (max-width: 400px) {
