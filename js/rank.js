@@ -29,7 +29,7 @@ const SORTS = [
   { key: "like", label: "좋아요" },
 ];
 
-const state = { period: "week", at: null, now: null };
+const state = { period: "week", at: null, now: {} };
 
 /* ── 기간 계산 ────────────────────────────────── */
 const day = (iso) => new Date(iso + "T00:00:00Z");
@@ -55,7 +55,7 @@ function seoulNow(period) {
 }
 
 /* 첫 화면에 열 기간 — 집계가 끝난 직전 것. 기기 시계가 어긋나 엉뚱한 기간을 물어도
-   (세는 중) 표시는 응답의 now 로 가리므로 표시까지 함께 틀리지는 않는다. */
+   (세는 중) 표시는 답이 오면 그 now 로 다시 가리므로 표시까지 함께 틀리지는 않는다. */
 const defaultAt = (period) => shift(period, seoulNow(period), -1);
 
 /* 기간 이름 — 「12월 14일~20일」, 「12월 28일~1월 3일」, 「12월」. 올해가 아니면 앞에 해를 붙인다. */
@@ -135,53 +135,54 @@ function fill(box, rows, sort) {
   readAll[sort].disabled = !box.querySelector("[data-speak]");   // 읽을 줄이 있을 때만 켠다
 }
 
-function render(data) {
-  if (!data) {
-    const oops = `<div class="empty">순위를 불러오지 못했어요 🥲</div>`;
-    SORTS.forEach(({ key }) => { el[key].innerHTML = oops; });
-    return;
-  }
-  state.at = data.at;
-  state.now = data.now;
-
-  // 아직 오지 않은 기간으로는 갈 수 없다
-  const now = data.period === "month" ? data.now.month : data.now.week;
-  // 이번 기간은 숫자가 아직 차오르는 중이라 순위가 굳지 않았다 — 기간 이름 옆에 그렇게 적는다.
-  // at 과 now 모두 서버가 준 값이라 보는 기기의 시계와 어긋나도 이 표시는 틀리지 않는다.
-  el.range.innerHTML = rangeLabel(data.period, data.at)
-    + (data.at === now ? ` <em class="rank-live">(세는 중)</em>` : "");
-  el.next.disabled = data.at >= now;
-
-  SORTS.forEach(({ key }) => fill(el[key], data[key], key));
+/* 고른 기간의 이름과 › 단추. 누른 그 자리에서 그린다 — 답이 온 뒤에 그리면 그동안 앞 기간의 이름이 남고,
+   › 를 빨리 두 번 누르면 아직 오지 않은 기간으로 넘어간다. */
+function renderPeriod() {
+  const now = state.now[state.period] || seoulNow(state.period);
+  // 이번 기간은 숫자가 아직 차오르는 중이라 순위가 굳지 않았다 — 기간 이름 옆에 그렇게 적는다
+  el.range.innerHTML = rangeLabel(state.period, state.at)
+    + (state.at === now ? ` <em class="rank-live">(세는 중)</em>` : "");
+  el.next.disabled = state.at >= now;
 }
 
-/* 늦게 온 답이 새 답을 덮지 않게, 마지막에 부른 것만 그린다 */
-let loadId = 0;
-async function load() {
-  const id = ++loadId;
+function render(data) {
+  if (!data) {
+    // 기다리던 자리에만 적는다 — 좋아요를 누르고 돌아와 다시 물은 것이면 보던 줄이 그대로 남아 있다
+    document.querySelectorAll(".loading").forEach((box) => { box.textContent = "순위를 불러오지 못했어요 🥲"; });
+    return;
+  }
+  state.now = data.now;           // 서버가 준 값이라 보는 기기의 시계와 어긋나도 틀리지 않는다
   stopSpeaking();                 // 줄이 통째로 바뀐다 — 읽던 이름의 버튼이 사라지므로 읽기도 멈춘다
+  renderPeriod();
+  SORTS.forEach(({ key }) => fill(el[key], data[key], key));
+}
+const showRank = latestOnly(render);
+
+const askRank = () =>
+  callStats(`/rank?period=${state.period}&at=${encodeURIComponent(state.at)}&limit=10`);
+
+function load() {
+  stopSpeaking();
+  renderPeriod();
   // 제목 옆 버튼도 끈다 — 읽을 줄이 없다. 서버가 꺼져 있거나 못 불러오면 그대로 꺼져 있다
   SORTS.forEach(({ key }) => { readAll[key].disabled = true; });
   if (!STATS_API) {
     // 통계 서버를 아직 켜지 않았다(js/stats.js). 기간은 보여 주되 넘기지는 못하게 한다.
-    el.range.textContent = rangeLabel(state.period, state.at);
     el.prev.disabled = el.next.disabled = true;
     const off = `<div class="empty">아직 순위를 모으지 않고 있어요 🌱</div>`;
     SORTS.forEach(({ key }) => { el[key].innerHTML = off; });
     return;
   }
-  const loading = `<div class="empty">불러오는 중…</div>`;
+  const loading = `<div class="empty loading">불러오는 중…</div>`;
   SORTS.forEach(({ key }) => { el[key].innerHTML = loading; });
-  const at = state.at ? `&at=${encodeURIComponent(state.at)}` : "";
-  try {
-    const res = await fetch(`${STATS_API}/rank?period=${state.period}${at}&limit=10`,
-      { mode: "cors", cache: "no-store", signal: timeoutSignal(STATS_TIMEOUT) });
-    const data = res.ok ? await res.json() : null;
-    if (id === loadId) render(data);
-  } catch {
-    if (id === loadId) render(null);
-  }
+  showRank(askRank());
 }
+
+/* 좋아요를 누르고 돌아오면 아직 세는 중인 기간만 새 숫자로 바꾼다. 받을 때까지는, 그리고 못 받으면 보던 줄을
+   그대로 둔다. */
+onLikesChanged(() => {
+  if (state.at === state.now[state.period]) showRank(askRank());
+});
 
 /* ── 조작 ────────────────────────────────────── */
 function pickTab(tabs, btn, key) {

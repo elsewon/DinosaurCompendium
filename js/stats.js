@@ -91,6 +91,23 @@ async function callStats(path, options) {
   }
 }
 
+/* 여러 번 물었으면 마지막에 물은 것의 답만 그린다. 먼저 물은 답이 늦게 와서 새 화면을 덮거나, 늦게 실패해서
+   잘 나온 화면을 지우지 않게 한다. 다시 물을 수 있는 화면은 모두 이것으로 그린다.
+   받은 답이 아니라 물은 것(Promise)을 넘긴다 — 기다렸다가 넘기면 늦게 온 답이 마지막 것이 되어 버린다. */
+function latestOnly(draw) {
+  let latest = null;
+  return async (answer) => {
+    latest = answer;
+    const data = await answer;
+    if (answer === latest) draw(data);
+  };
+}
+
+const showStats = latestOnly((stats) => {
+  renderStats(stats);
+  publish(stats);
+});
+
 /* 세션(탭) 안에서 이미 셌는지. 개별 공룡은 마리마다 따로 표시를 남긴다. */
 function alreadyVisited() {
   if (!SCOPE) return true;
@@ -139,23 +156,19 @@ async function countReferral() {
   await callStats("/hit?type=ref&host=" + encodeURIComponent(host), { method: "POST" });
 }
 
-async function countVisit() {
+const askStats = () => callStats("/stats" + (PAGE_PARAM ? "?" + PAGE_PARAM.slice(1) : ""));
+const sendVisit = () => callStats(`/hit?type=visit&scope=${SCOPE}${PAGE_PARAM}`, { method: "POST" });
+
+function countVisit() {
   if (!SCOPE) return;            // 통계 페이지는 세지도 보여 주지도 않는다
-  const stats = alreadyVisited()
-    ? await callStats("/stats" + (PAGE_PARAM ? "?" + PAGE_PARAM.slice(1) : ""))
-    : await callStats(`/hit?type=visit&scope=${SCOPE}${PAGE_PARAM}`, { method: "POST" });
-  renderStats(stats);
-  publish(stats);
+  showStats(alreadyVisited() ? askStats() : sendVisit());
 }
 
 /* 퀴즈에서 정답이 공개될 때마다 js/quiz.js 가 이 신호를 보낸다 (난도별 도전수) */
-document.addEventListener("dino:quiz", async (e) => {
+document.addEventListener("dino:quiz", (e) => {
   const mode = e.detail && e.detail.mode;
   if (!mode) return;
-  const s = await callStats("/hit?type=mode&mode=" + encodeURIComponent(mode),
-                            { method: "POST" });
-  renderStats(s);
-  publish(s);
+  showStats(callStats("/hit?type=mode&mode=" + encodeURIComponent(mode), { method: "POST" }));
 });
 
 countVisit();

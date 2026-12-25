@@ -426,69 +426,12 @@ return { NAMES, fixHeard, heardAs, wordsHeard, similarNames, cleanHeard, sameNam
 
 
 /* ===== 브라우저의 음성 인식기 =====
-   두 페이지가 함께 쓰는 것 — 인식기 찾기, 아이폰 버그 피하기, 오류의 뜻.
+   두 페이지가 함께 쓰는 것 — 인식기 찾기, 마이크가 막혔을 때의 안내.
    인식기 클래스는 부를 때마다 window 에서 찾는다 — 시험할 때 가짜를 끼워 넣기 쉽게. */
 const recognitionClass = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 
-/* 인식기에게 받을 후보 수. 공룡 이름은 사전에 없는 말이라 첫 후보가 어긋나도 뒤 후보가 이름으로 풀리는 일이 잦다.
-   아이폰은 말하는 도중에는 하나만 주고, 다 듣고 나서 여럿을 준다. */
+/* 인식기에게 받을 후보 수. 공룡 이름은 사전에 없는 말이라 첫 후보가 어긋나도 뒤 후보가 이름으로 풀리는 일이 잦다. */
 const HEAR_ALTERNATIVES = 5;
 
-/* 아이폰 iOS 27 의 버그 — 사파리를 켠 뒤 첫 번째 듣기만 들리고, 그다음부터는 마이크가 켜진 것처럼 보여도 아무것도
-   들리지 않는다. 새로 고쳐도 그대로이고 사파리를 완전히 닫아야 풀린다 (bugs.webkit.org 321436 · 326069.
-   2026-12-14 에 WebKit 본류에서는 고쳐졌지만 27.3 까지의 사파리에는 들어 있지 않다).
-   겪은 사람들이 찾아낸 길은 하나다: 듣기 직전에 무엇이든 소리 내어 읽고, 그 읽기가 끝날 때 start() 를 부르고,
-   한마디씩만 듣고(continuous=false), 듣는 도중에 stop()·abort() 로 끊지 않는다. 어쩔 수 없이 끊을 때는(다음 문제로
-   넘어가기) 말을 걸기 전에 끊는다. 그래서 이 기기에서만 「말을 걸고 → 듣는다」. 실제 아이폰으로 시험한 것은
-   아니고 그 보고를 따른 것이다. 고친 사파리가 퍼지면 이 함수가 false 를 주게 하면 된다.
-   아이폰의 크롬 등도 속은 사파리라 함께 본다 — 그쪽은 Version/ 이 없고 OS 27_ 로 적는다. */
-function goesDeaf() {
-  const ua = navigator.userAgent || "";
-  const touch = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  return touch && /Version\/27\.| OS 27_/.test(ua);
-}
-
-/* 마이크가 이미 허락됐는지 — 브라우저가 알려 주면(Permissions API) 받아 둔다. 사파리는 이 이름을 모를 수 있는데
-   (throw 나 reject), 그러면 모른다고 본다. */
-const micState = { granted: false };
-if (navigator.permissions && navigator.permissions.query) {
-  try {
-    navigator.permissions.query({ name: "microphone" })
-      .then((st) => {
-        micState.granted = st.state === "granted";
-        st.onchange = () => { micState.granted = st.state === "granted"; };
-      })
-      .catch(() => { /* 이름을 모르는 브라우저 */ });
-  } catch { /* 위와 같다 */ }
-}
-
-/* 말을 걸고 나서 들을 것인가. 허락 창이 뜰 첫 번째만은 누른 흐름 안에서 곧바로 켠다 — 말을 거느라 흐름을 벗어나면
-   창이 안 뜰 수 있다. 이 탭에서 한 번이라도 들었으면(목록에서 듣고 이름 맞히기로 온 것도) 그다음부터는 말을 건다. */
-const HEARD_KEY = "dino:mic-opened";
-function micOpened() {
-  try { sessionStorage.setItem(HEARD_KEY, "1"); } catch { /* 막혀 있으면 허락 상태만 본다 */ }
-}
-function askFirst() {
-  if (!goesDeaf() || !window.speechSynthesis) return false;
-  try { return micState.granted || sessionStorage.getItem(HEARD_KEY) === "1"; } catch { return micState.granted; }
-}
-
-/* 오류가 뜻하는 것
-     deny   허락하지 않았다            off    이 기기의 음성 인식이 꺼져 있다 (메신저 안에서 연 창도 여기에 든다)
-     quiet  말소리를 못 들었다          later  잠깐 안 된다 — 다른 앱이 마이크를 쓰는 중, 인터넷 끊김, 화면이 가려짐
-   아이폰은 조용했을 때 no-speech 가 아니라 aborted 를 준다. */
-function hearTrouble(code) {
-  if (code === "not-allowed") return document.visibilityState === "hidden" ? "later" : "deny";
-  if (code === "service-not-allowed" || code === "language-not-supported") return "off";
-  return code === "no-speech" || code === "aborted" ? "quiet" : "later";
-}
-const HEAR_SAYS = {
-  deny: "마이크를 쓸 수 없어요 🥲",
-  off: "음성 인식을 쓸 수 없어요. 사파리에서 열거나 설정에서 받아쓰기를 켜 주세요.",
-  quiet: "잘 못 들었어요. 다시 말해 볼까요?",
-  later: "마이크가 잠깐 쉬고 있어요. 다시 눌러 볼까요?",
-  deaf: "말이 안 들리면 사파리를 완전히 닫았다가 다시 열어 주세요.",
-};
-/* 이만큼 듣고도 아무것도 안 들리면 못 들은 것으로 본다 — 위의 버그로 귀가 먹으면 오류도 끝도 오지 않는다.
-   크롬이 스스로 쓰는 값과 같다. */
-const HEAR_QUIET_MS = 8000;
+const MICROPHONE_BLOCKED_MESSAGE = "마이크를 쓸 수 없어요 🥲";
+const isMicrophoneBlocked = (errorCode) => errorCode === "not-allowed" || errorCode === "service-not-allowed";

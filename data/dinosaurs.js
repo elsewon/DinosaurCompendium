@@ -5088,7 +5088,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Baiyinosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "c03baa8c"
+    "imgv": "2fe3fec2"
   },
   {
     "id": "albertavenator",
@@ -5114,7 +5114,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Albertavenator_TD.png",
       "speculative": false
     },
-    "imgv": "18917c5f"
+    "imgv": "e637228c"
   },
   {
     "id": "enigmacursor",
@@ -5140,7 +5140,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Enigmacursor_TD.png",
       "speculative": false
     },
-    "imgv": "829cc2c0"
+    "imgv": "35ac0c19"
   },
   {
     "id": "yulong",
@@ -5166,7 +5166,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Yulong_TD.png",
       "speculative": false
     },
-    "imgv": "b60ff186"
+    "imgv": "b305a221"
   },
   {
     "id": "imperobator",
@@ -5192,7 +5192,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Imperobator_TD.png",
       "speculative": true
     },
-    "imgv": "5faf1b77"
+    "imgv": "912b696a"
   },
   {
     "id": "koshisaurus",
@@ -5218,7 +5218,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Koshisaurus_TD.png",
       "speculative": false
     },
-    "imgv": "26801aac"
+    "imgv": "727bb1be"
   },
   {
     "id": "ferenceratops",
@@ -5244,7 +5244,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Ferenceratops_TD.png",
       "speculative": false
     },
-    "imgv": "1418a226"
+    "imgv": "b5657f4e"
   },
   {
     "id": "joaquinraptor",
@@ -5270,7 +5270,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Joaquinraptor_TD.png",
       "speculative": false
     },
-    "imgv": "5f10e9c1"
+    "imgv": "1f01488d"
   },
   {
     "id": "dasosaurus",
@@ -5296,7 +5296,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Dasosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "793e0add"
+    "imgv": "0fb8db77"
   },
   {
     "id": "riojavenatrix",
@@ -5322,7 +5322,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Riojavenatrix_UDL.png",
       "speculative": false
     },
-    "imgv": "0668b23b"
+    "imgv": "23a93580"
   },
   {
     "id": "vectaerovenator",
@@ -5348,7 +5348,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Vectaerovenator_TD.png",
       "speculative": false
     },
-    "imgv": "bfd686a2"
+    "imgv": "35818499"
   },
   {
     "id": "sasayamagnomus",
@@ -5374,7 +5374,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Sasayamagnomus_TD.png",
       "speculative": false
     },
-    "imgv": "c2873fd7"
+    "imgv": "bf13a553"
   },
   {
     "id": "archaeocursor",
@@ -5400,7 +5400,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Archaeocursor_TD.png",
       "speculative": false
     },
-    "imgv": "e3ce2e8f"
+    "imgv": "f6f523c8"
   },
   {
     "id": "yingshanosaurus",
@@ -5426,7 +5426,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Yingshanosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "4bc9099d"
+    "imgv": "1ece372d"
   },
   {
     "id": "jaculinykus",
@@ -5482,7 +5482,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Chucarosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "077d0c6e"
+    "imgv": "1dd82496"
   },
   {
     "id": "caletodraco",
@@ -5508,7 +5508,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Caletodraco_TD.png",
       "speculative": false
     },
-    "imgv": "05109244"
+    "imgv": "b0b5533f"
   },
   {
     "id": "tlatolophus",
@@ -5534,7 +5534,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Tlatolophus_TD.png",
       "speculative": false
     },
-    "imgv": "36b6fafe"
+    "imgv": "ed61e12d"
   },
   {
     "id": "tyrannomimus",
@@ -5560,7 +5560,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Tyrannomimus_TD.png",
       "speculative": false
     },
-    "imgv": "45a7f9be"
+    "imgv": "3e14fa22"
   },
   {
     "id": "pulaosaurus",
@@ -5586,7 +5586,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Pulaosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "8ec3f9d3"
+    "imgv": "fce29b20"
   },
   {
     "id": "planicoxa",
@@ -5612,7 +5612,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Planicoxa_TD.png",
       "speculative": false
     },
-    "imgv": "d8e3845e"
+    "imgv": "6bdace13"
   },
   {
     "id": "platytholus",
@@ -5641,7 +5641,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Platytholus_TD.png",
       "speculative": false
     },
-    "imgv": "7a90691d"
+    "imgv": "a4201736"
   },
   {
     "id": "gonkoken",
@@ -5667,7 +5667,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Gonkoken_TD.png",
       "speculative": false
     },
-    "imgv": "5b9e6ceb"
+    "imgv": "120051d6"
   },
   {
     "id": "dornraptor",
@@ -5693,7 +5693,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Dornraptor_TD.png",
       "speculative": true
     },
-    "imgv": "a9f536ba"
+    "imgv": "af72a65d"
   },
   {
     "id": "lishulong",
@@ -5719,7 +5719,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Lishulong_TD.png",
       "speculative": false
     },
-    "imgv": "199572fc"
+    "imgv": "ef81988c"
   },
   {
     "id": "maleriraptor",
@@ -5745,7 +5745,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Maleriraptor_TD.png",
       "speculative": false
     },
-    "imgv": "64e95726"
+    "imgv": "7706ba01"
   },
   {
     "id": "minqaria",
@@ -5771,7 +5771,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Minqaria_TD.png",
       "speculative": false
     },
-    "imgv": "96290cd8"
+    "imgv": "80be193b"
   },
   {
     "id": "vectipelta",
@@ -5797,7 +5797,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Vectipelta_TD.png",
       "speculative": false
     },
-    "imgv": "1fbfa63b"
+    "imgv": "1364c8e8"
   },
   {
     "id": "yanbeilong",
@@ -5827,7 +5827,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Yanbeilong_TD.png",
       "speculative": true
     },
-    "imgv": "cb02309a"
+    "imgv": "c313826f"
   },
   {
     "id": "uriash",
@@ -5853,7 +5853,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Uriash_TD.png",
       "speculative": false
     },
-    "imgv": "0885b9ee"
+    "imgv": "357e8635"
   },
   {
     "id": "yuanmouraptor",
@@ -5882,7 +5882,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Yuanmouraptor_TD.png",
       "speculative": false
     },
-    "imgv": "63aee190"
+    "imgv": "31a56e4b"
   },
   {
     "id": "yuanyanglong",
@@ -5934,7 +5934,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Igai_TD.png",
       "speculative": false
     },
-    "imgv": "27bd2989"
+    "imgv": "5d14fd30"
   },
   {
     "id": "iani",
@@ -5960,7 +5960,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Iani_TD.png",
       "speculative": false
     },
-    "imgv": "3946941a"
+    "imgv": "5ae46eec"
   },
   {
     "id": "invictibellatrix",
@@ -5986,7 +5986,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Invictibellatrix_TD.png",
       "speculative": false
     },
-    "imgv": "02a9a55c"
+    "imgv": "792b70e8"
   },
   {
     "id": "dzharacursor",
@@ -6012,7 +6012,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Dzharacursor_TD.png",
       "speculative": false
     },
-    "imgv": "648ec414"
+    "imgv": "5defce37"
   },
   {
     "id": "koleken",
@@ -6038,7 +6038,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Koleken_TD.png",
       "speculative": false
     },
-    "imgv": "ee686597"
+    "imgv": "3b4825f6"
   },
   {
     "id": "comptonatus",
@@ -6064,7 +6064,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Comptonatus_TD.png",
       "speculative": false
     },
-    "imgv": "9658226e"
+    "imgv": "a701a141"
   },
   {
     "id": "thyreosaurus",
@@ -6090,7 +6090,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Thyreosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "f77a8a9a"
+    "imgv": "8e173919"
   },
   {
     "id": "huadanosaurus",
@@ -6145,7 +6145,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Garumbatitan_TD.png",
       "speculative": false
     },
-    "imgv": "8935f4a2"
+    "imgv": "871ea5ce"
   },
   {
     "id": "gremlin",
@@ -6171,7 +6171,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Gremlin_TD.png",
       "speculative": false
     },
-    "imgv": "9a2da038"
+    "imgv": "7e889556"
   },
   {
     "id": "navaornis",
@@ -6197,7 +6197,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Navaornis_TD.png",
       "speculative": false
     },
-    "imgv": "8b7de188"
+    "imgv": "921f9870"
   },
   {
     "id": "minimocursor",
@@ -6223,7 +6223,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Minimocursor_TD.png",
       "speculative": false
     },
-    "imgv": "b50fdc1f"
+    "imgv": "aa11645b"
   },
   {
     "id": "bicharracosaurus",
@@ -6249,7 +6249,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Bicharracosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "65872026"
+    "imgv": "ed82a8d4"
   },
   {
     "id": "ardetosaurus",
@@ -6275,7 +6275,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Ardetosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "d56607a9"
+    "imgv": "10eb96f3"
   },
   {
     "id": "emiliasaura",
@@ -6301,7 +6301,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Emiliasaura_TD.png",
       "speculative": false
     },
-    "imgv": "740a684c"
+    "imgv": "c40d349b"
   },
   {
     "id": "eoneophron",
@@ -6353,7 +6353,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Oblitosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "27e5921d"
+    "imgv": "d2bdbdb6"
   },
   {
     "id": "wudingloong",
@@ -6382,7 +6382,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Wudingloong_TD.png",
       "speculative": false
     },
-    "imgv": "703078d5"
+    "imgv": "63fc7bf6"
   },
   {
     "id": "inawentu",
@@ -6434,7 +6434,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Istiorachis_TD.png",
       "speculative": false
     },
-    "imgv": "86df2cac"
+    "imgv": "abd4c09c"
   },
   {
     "id": "chadititan",
@@ -6490,7 +6490,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Qianlong_TD.png",
       "speculative": false
     },
-    "imgv": "fe28efc4"
+    "imgv": "ce79a2e8"
   },
   {
     "id": "kank",
@@ -6516,7 +6516,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Kank_TD.png",
       "speculative": false
     },
-    "imgv": "a293e296"
+    "imgv": "16d726eb"
   },
   {
     "id": "coahuilasaurus",
@@ -6542,7 +6542,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Coahuilasaurus_TD.png",
       "speculative": false
     },
-    "imgv": "7a116462"
+    "imgv": "7101e691"
   },
   {
     "id": "xenovenator",
@@ -6568,7 +6568,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Xenovenator_TD.png",
       "speculative": false
     },
-    "imgv": "41843452"
+    "imgv": "20980ac1"
   },
   {
     "id": "tharosaurus",
@@ -6594,7 +6594,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Tharosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "1752d732"
+    "imgv": "51e29cf5"
   },
   {
     "id": "titanomachya",
@@ -6646,7 +6646,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Fona_TD.png",
       "speculative": false
     },
-    "imgv": "3cc28d93"
+    "imgv": "3467d57d"
   },
   {
     "id": "furcatoceratops",
@@ -6672,7 +6672,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Furcatoceratops_TD.png",
       "speculative": false
     },
-    "imgv": "2661a72d"
+    "imgv": "fdcdb22b"
   },
   {
     "id": "harenadraco",
@@ -6698,7 +6698,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Harenadraco_TD.png",
       "speculative": false
     },
-    "imgv": "d69e7789"
+    "imgv": "d88e1128"
   },
   {
     "id": "gandititan",
@@ -6724,7 +6724,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Gandititan_TD.png",
       "speculative": false
     },
-    "imgv": "6e6ae853"
+    "imgv": "90e48bb0"
   },
   {
     "id": "datai",
@@ -6750,7 +6750,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Datai_TD.png",
       "speculative": false
     },
-    "imgv": "dc110f81"
+    "imgv": "3e9ffe59"
   },
   {
     "id": "diuqin",
@@ -6776,7 +6776,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Diuqin_TD.png",
       "speculative": false
     },
-    "imgv": "33b71dca"
+    "imgv": "baaffe73"
   },
   {
     "id": "malefica",
@@ -6802,7 +6802,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Malefica_TD.png",
       "speculative": false
     },
-    "imgv": "b3c579f1"
+    "imgv": "d1e989ca"
   },
   {
     "id": "vectidromeus",
@@ -6828,7 +6828,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Vectidromeus_TD.png",
       "speculative": false
     },
-    "imgv": "09875121"
+    "imgv": "60f3c2ea"
   },
   {
     "id": "vectiraptor",
@@ -6854,7 +6854,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Vectiraptor_TD.png",
       "speculative": false
     },
-    "imgv": "404227ee"
+    "imgv": "4c32aecb"
   },
   {
     "id": "bustingorrytitan",
@@ -6880,7 +6880,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Bustingorrytitan_TD.png",
       "speculative": false
     },
-    "imgv": "5901e75b"
+    "imgv": "a1da200b"
   },
   {
     "id": "brontotholus",
@@ -6906,7 +6906,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Brontotholus_TD.png",
       "speculative": false
     },
-    "imgv": "9d99d5c8"
+    "imgv": "b16b97c8"
   },
   {
     "id": "vitosaura",
@@ -6962,7 +6962,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Xiangyunloong_TD.png",
       "speculative": false
     },
-    "imgv": "dd6748bb"
+    "imgv": "c140aefb"
   },
   {
     "id": "astigmasaura",
@@ -6988,7 +6988,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Astigmasaura_TD.png",
       "speculative": false
     },
-    "imgv": "8062bfd4"
+    "imgv": "c06499e8"
   },
   {
     "id": "yantaloong",
@@ -7017,7 +7017,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Yantaloong_TD.png",
       "speculative": false
     },
-    "imgv": "81ad3be2"
+    "imgv": "6a041f26"
   },
   {
     "id": "yeneen",
@@ -7043,7 +7043,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Yeneen_TD.png",
       "speculative": false
     },
-    "imgv": "840a0d69"
+    "imgv": "4c3312cb"
   },
   {
     "id": "obelignathus",
@@ -7069,7 +7069,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Obelignathus_TD.png",
       "speculative": false
     },
-    "imgv": "c716fa57"
+    "imgv": "50f91a38"
   },
   {
     "id": "huayracursor",
@@ -7095,7 +7095,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Huayracursor_TD.png",
       "speculative": false
     },
-    "imgv": "758ecffd"
+    "imgv": "e7da00d7"
   },
   {
     "id": "uragasaurus",
@@ -7121,7 +7121,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Uragasaurus_TD.png",
       "speculative": false
     },
-    "imgv": "fbbb76eb"
+    "imgv": "a57a4be6"
   },
   {
     "id": "jinchuanloong",
@@ -7151,7 +7151,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Jinchuanloong_TD.png",
       "speculative": false
     },
-    "imgv": "f49aa546"
+    "imgv": "8eb3d829"
   },
   {
     "id": "jingiella",
@@ -7177,7 +7177,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Jingiella_TD.png",
       "speculative": false
     },
-    "imgv": "cf9df4a8"
+    "imgv": "4d6ab931"
   },
   {
     "id": "kayrasaurus",
@@ -7229,7 +7229,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Taleta_TD.png",
       "speculative": false
     },
-    "imgv": "5e6cb50b"
+    "imgv": "d3815866"
   },
   {
     "id": "tromerosaurus",
@@ -7255,7 +7255,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Tromerosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "cdb5675f"
+    "imgv": "25357279"
   },
   {
     "id": "petrustitan",
@@ -7281,7 +7281,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Petrustitan_TD.png",
       "speculative": false
     },
-    "imgv": "2f518b24"
+    "imgv": "6ab16a45"
   },
   {
     "id": "hesperonyx",
@@ -7307,7 +7307,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Hesperonyx_TD.png",
       "speculative": false
     },
-    "imgv": "ccb1b055"
+    "imgv": "d4e8ba7a"
   },
   {
     "id": "huaxiazhoulong",
@@ -7337,7 +7337,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Huaxiazhoulong_TD.png",
       "speculative": false
     },
-    "imgv": "1b88651d"
+    "imgv": "bc21e6a8"
   },
   {
     "id": "hypnovenator",
@@ -7363,7 +7363,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Hypnovenator_TD.png",
       "speculative": false
     },
-    "imgv": "be006239"
+    "imgv": "5c1088af"
   },
   {
     "id": "neobohaiornis",
@@ -7389,7 +7389,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Neobohaiornis_TD.png",
       "speculative": false
     },
-    "imgv": "4569aba0"
+    "imgv": "4e341595"
   },
   {
     "id": "norellraptor",
@@ -7415,7 +7415,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Norellraptor_TD.png",
       "speculative": false
     },
-    "imgv": "7e7abb7c"
+    "imgv": "e98f1955"
   },
   {
     "id": "musankwa",
@@ -7441,7 +7441,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Musankwa_TD.png",
       "speculative": false
     },
-    "imgv": "fc92b230"
+    "imgv": "472cba67"
   },
   {
     "id": "migmanychion",
@@ -7467,7 +7467,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Migmanychion_TD.png",
       "speculative": false
     },
-    "imgv": "b3df7627"
+    "imgv": "2ce0deb1"
   },
   {
     "id": "sidersaura",
@@ -7493,7 +7493,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Sidersaura_UDL.png",
       "speculative": false
     },
-    "imgv": "5ef3a073"
+    "imgv": "881402bc"
   },
   {
     "id": "athenar",
@@ -7519,7 +7519,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Athenar_TD.png",
       "speculative": false
     },
-    "imgv": "c875ba76"
+    "imgv": "046f598e"
   },
   {
     "id": "anteavis",
@@ -7545,7 +7545,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Anteavis_TD.png",
       "speculative": false
     },
-    "imgv": "d0a7caf5"
+    "imgv": "170b0887"
   },
   {
     "id": "udelartitan",
@@ -7571,7 +7571,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Udelartitan_TD.png",
       "speculative": false
     },
-    "imgv": "11934a85"
+    "imgv": "260c61d7"
   },
   {
     "id": "jiangxititan",
@@ -7597,7 +7597,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Jiangxititan_UDL.png",
       "speculative": false
     },
-    "imgv": "c8b17581"
+    "imgv": "2370cb77"
   },
   {
     "id": "jian",
@@ -7623,7 +7623,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Jian_TD.png",
       "speculative": false
     },
-    "imgv": "9b6366d1"
+    "imgv": "aadfede3"
   },
   {
     "id": "chakisaurus",
@@ -7649,7 +7649,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Chakisaurus_TD.png",
       "speculative": false
     },
-    "imgv": "521b5556"
+    "imgv": "21c45a74"
   },
   {
     "id": "changzhousaurus",
@@ -7675,7 +7675,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Changzhousaurus_TD.png",
       "speculative": false
     },
-    "imgv": "f6364abe"
+    "imgv": "b7c72dd9"
   },
   {
     "id": "campananeyen",
@@ -7701,7 +7701,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Campananeyen_TD.png",
       "speculative": false
     },
-    "imgv": "16837ce6"
+    "imgv": "7b38d6eb"
   },
   {
     "id": "ceratocaudia",
@@ -7727,7 +7727,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Ceratocaudia_TD.png",
       "speculative": false
     },
-    "imgv": "cb4a07de"
+    "imgv": "7b23a41d"
   },
   {
     "id": "qunkasaura",
@@ -7753,7 +7753,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Qunkasaura_TD.png",
       "speculative": false
     },
-    "imgv": "c0b23d32"
+    "imgv": "357f230f"
   },
   {
     "id": "kryptohadros",
@@ -7779,7 +7779,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Kryptohadros_TD.png",
       "speculative": false
     },
-    "imgv": "3eb088b8"
+    "imgv": "c7aae6ec"
   },
   {
     "id": "tongnanlong",
@@ -7809,7 +7809,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Tongnanlong_TD.png",
       "speculative": false
     },
-    "imgv": "d5c26c66"
+    "imgv": "5ea44e2c"
   },
   {
     "id": "tietasaura",
@@ -7835,7 +7835,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Tietasaura_TD.png",
       "speculative": false
     },
-    "imgv": "2b70bb05"
+    "imgv": "2976c2ce"
   },
   {
     "id": "foskeia",
@@ -7861,7 +7861,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Foskeia_TD.png",
       "speculative": false
     },
-    "imgv": "d6b83eaf"
+    "imgv": "07bea771"
   },
   {
     "id": "ptychotherates",
@@ -7887,7 +7887,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Ptychotherates_TD.png",
       "speculative": false
     },
-    "imgv": "6922e0a7"
+    "imgv": "90db9254"
   },
   {
     "id": "gongshuilong",
@@ -7917,7 +7917,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Gongshuilong_TD.png",
       "speculative": false
     },
-    "imgv": "9fd44b4c"
+    "imgv": "e692bd9f"
   },
   {
     "id": "nipponopelta",
@@ -7943,7 +7943,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Nipponopelta_TD.png",
       "speculative": false
     },
-    "imgv": "7e98f0db"
+    "imgv": "fa062ad8"
   },
   {
     "id": "dinevenator",
@@ -7969,7 +7969,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Dinevenator_TD.png",
       "speculative": false
     },
-    "imgv": "65830854"
+    "imgv": "d03f1397"
   },
   {
     "id": "manipulonyx",
@@ -8021,7 +8021,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Musango_TD.png",
       "speculative": false
     },
-    "imgv": "645d9db7"
+    "imgv": "90d8f409"
   },
   {
     "id": "shuilingornis",
@@ -8047,7 +8047,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Shuilingornis_TD.png",
       "speculative": false
     },
-    "imgv": "06c14b08"
+    "imgv": "85de7c78"
   },
   {
     "id": "cienciargentina",
@@ -8073,7 +8073,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Cienciargentina_TD.png",
       "speculative": false
     },
-    "imgv": "c2a1894c"
+    "imgv": "68ac33c9"
   },
   {
     "id": "ahshislesaurus",
@@ -8099,7 +8099,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Ahshislesaurus_TD.png",
       "speculative": false
     },
-    "imgv": "4d593953"
+    "imgv": "d7098725"
   },
   {
     "id": "cariocecus",
@@ -8151,7 +8151,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Cryptarcus_TD.png",
       "speculative": false
     },
-    "imgv": "d7a02b25"
+    "imgv": "1297a439"
   },
   {
     "id": "phosphatotitan",
@@ -8177,7 +8177,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Phosphatotitan_TD.png",
       "speculative": false
     },
-    "imgv": "637e9950"
+    "imgv": "7010d0a8"
   },
   {
     "id": "plesiolophus",
@@ -8203,7 +8203,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Plesiolophus_TD.png",
       "speculative": false
     },
-    "imgv": "4311add2"
+    "imgv": "aab18bc2"
   },
   {
     "id": "huashanosaurus",
@@ -8232,7 +8232,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Huashanosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "257a6aa2"
+    "imgv": "92a70363"
   },
   {
     "id": "rinconraptor",
@@ -8258,7 +8258,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Rinconraptor_TD.png",
       "speculative": false
     },
-    "imgv": "8d93b3d0"
+    "imgv": "c489c084"
   },
   {
     "id": "mesetasaurus",
@@ -8284,7 +8284,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Mesetasaurus_TD.png",
       "speculative": false
     },
-    "imgv": "e4a36481"
+    "imgv": "52207f9c"
   },
   {
     "id": "ampelognathus",
@@ -8310,7 +8310,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Ampelognathus_TD.png",
       "speculative": false
     },
-    "imgv": "d170be53"
+    "imgv": "06d3a701"
   },
   {
     "id": "utetitan",
@@ -8336,7 +8336,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Utetitan_TD.png",
       "speculative": false
     },
-    "imgv": "b2453fd9"
+    "imgv": "eb95a557"
   },
   {
     "id": "infernogallus",
@@ -8362,7 +8362,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Infernogallus_TD.png",
       "speculative": false
     },
-    "imgv": "ad7b168f"
+    "imgv": "2b830d51"
   },
   {
     "id": "kunpengornis",
@@ -8417,7 +8417,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Nyana_TD.png",
       "speculative": false
     },
-    "imgv": "ec3f0aac"
+    "imgv": "1bdbb557"
   },
   {
     "id": "eopinacosaurus",
@@ -8443,7 +8443,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Eopinacosaurus_TD.png",
       "speculative": false
     },
-    "imgv": "4e84e6bf"
+    "imgv": "befffb73"
   },
   {
     "id": "paludohadros",
@@ -8469,7 +8469,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Paludohadros_TD.png",
       "speculative": false
     },
-    "imgv": "e999660b"
+    "imgv": "5109c84b"
   },
   {
     "id": "pterolestes",
@@ -8495,7 +8495,7 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Pterolestes_TD.png",
       "speculative": false
     },
-    "imgv": "b58696b9"
+    "imgv": "478ec793"
   },
   {
     "id": "paulodon",
@@ -8521,6 +8521,6 @@ window.DINOSAURS = [
       "page": "https://commons.wikimedia.org/wiki/File:Paulodon_TD.png",
       "speculative": false
     },
-    "imgv": "acf2f40e"
+    "imgv": "e97fa3eb"
   }
 ];

@@ -131,7 +131,35 @@ function showToast(msg, anchor) {
   // 방금 붙인 요소는 한 프레임 뒤에 클래스를 줘야 전환 효과가 살아난다
   requestAnimationFrame(() => box.classList.add("show"));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => box.classList.remove("show"), Math.max(2000, msg.length * 100));   // 긴 말은 읽을 만큼
+  toastTimer = setTimeout(() => box.classList.remove("show"), 2000);
+}
+
+/* ===== 좋아요 기록 =====
+   이 기기에서 누른 것만 localStorage 에 남긴다. 서버에 묻지 않으므로 기기마다 다르다. */
+function rememberLike(id) {
+  try { localStorage.setItem("dino-liked-" + id, "1"); } catch { /* 막혀 있어도 이번 한 번은 센다 */ }
+}
+
+function likedIds() {
+  try {
+    const ids = Object.keys(localStorage).map((key) => (key.match(/^dino-liked-(.+)$/) || [])[1]);
+    return new Set(ids.filter(Boolean));
+  } catch {
+    return new Set();             // 사파리 비공개 모드 등에서 막히면 빈 채로 둔다
+  }
+}
+
+/* 떠나 있는 동안 좋아요가 바뀌었으면 돌아왔을 때 redraw 를 부른다. 좋아요를 그리는 화면은 모두 이것을 쓴다.
+   뒤로 가면 브라우저가 떠날 때의 화면을 그대로 되살리고(bfcache) 다른 탭의 화면도 그대로 남아 있다.
+   visibilitychange 는 두 경우에 다 온다 — pageshow 는 뒤로 갔을 때만, storage 는 다른 탭에서 바꿨을 때만 온다. */
+function onLikesChanged(redraw) {
+  let drawnCount = likedIds().size;
+  document.addEventListener("visibilitychange", () => {
+    const count = likedIds().size;
+    if (document.visibilityState !== "visible" || count === drawnCount) return;
+    drawnCount = count;
+    redraw();
+  });
 }
 
 /* ===== 통계 요청의 시간 제한 =====

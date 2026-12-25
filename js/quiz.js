@@ -102,7 +102,7 @@ function startMode(m) {
   // 보통·어려움: 허락 창이 뜨기 전에 마이크 안내를 팝업으로 먼저 보여 준다 — 무엇을 허락하는지,
   // 언제 꺼지는지. 이미 허락된 기기(브라우저가 알려 주는 경우)나 이번 방문에서 이미 답한 뒤에는
   // 곧바로 간다. 마이크는 「켤래요」를 누른 그 흐름 안에서 켠다(사파리).
-  if (!micExplained && !micState.granted && !mic.dead && recognitionClass()) { openPop(micNote); return; }
+  if (!micExplained && !micGranted && !mic.dead && recognitionClass()) { openPop(micNote); return; }
   listenAndStart();
 }
 
@@ -112,9 +112,6 @@ function startMode(m) {
    연달아 누르면 켜던 세션은 그대로 두고 넘어갈 곳만 바꾼다. */
 function listenAndStart() {
   const gen = ++stageGen;
-  // 말을 걸고 나서 듣는 기기(js/hear.js 의 goesDeaf)는 허락을 이미 받았으면 기다릴 창이 없다 — 바로 넘어가
-  // 문제마다 말을 걸고 듣는다(renderNameSlot).
-  if (askFirst() && !mic.off) { mic.wanted = true; showStage(); nextQuestion(); return; }
   mic.onSettled = () => {
     if (gen !== stageGen) return;
     showStage();
@@ -147,6 +144,7 @@ function closePop(dlg) {
    「안 켤래요」는 마이크를 끈 채로 바로 문제로 간다 — 허락 창이 뜨지 않고, 마이크 단추는 회색으로
    남아 누르면 그때 켠다(아직 묻지 않았으니 허락 창이 뜬다). */
 let micExplained = false;   // 이번 방문에서 안내에 답했다
+let micGranted = false;     // 브라우저가 마이크가 이미 허락됐다고 알려 줬다 (Permissions API)
 const micNote = document.getElementById("micNote");
 document.getElementById("micOk").addEventListener("click", () => {
   micExplained = true;
@@ -183,6 +181,19 @@ document.getElementById("speakSkip").addEventListener("click", () => answerSpeak
 [micNote, speakNote].forEach((dlg) => {
   dlg.addEventListener("click", (e) => { if (e.target === dlg) closePop(dlg); });
 });
+/* 이미 허락된 기기인지 미리 물어 둔다 — 그러면 안내를 건너뛴다. 사파리는 이 이름을 모를 수
+   있는데(throw 나 reject), 그러면 모른다고 보고 안내를 보인다. */
+if (navigator.permissions && navigator.permissions.query) {
+  try {
+    navigator.permissions.query({ name: "microphone" })
+      .then((st) => {
+        micGranted = st.state === "granted";
+        st.onchange = () => { micGranted = st.state === "granted"; };
+      })
+      .catch(() => { /* 이름을 모르는 브라우저 */ });
+  } catch { /* 위와 같다 */ }
+}
+
 /* 문제 화면으로 넘어간다. 고른 난도 칸이 제자리에서 맨 위(난도 표시줄)로 미끄러져 올라가고,
    문제 칸은 그 아래로 살짝 떠오르며 나타난다 — 무엇을 골랐는지가 눈으로 이어진다. */
 function showStage() {
@@ -205,7 +216,7 @@ function afterTransition(fn) {
 }
 
 /* 난도 칸을 옮기는 움직임 — 새 자리에 먼저 놓고 옛 자리만큼 되돌려 둔 데서 풀어 준다(FLIP).
-   옮기는 동안은 올린 효과와 그 전환을 끈다(.moving) — 칸이 손가락 밑을 지나며 올린 상태가
+   옮기는 동안은 올린 효과와 그 전환을 끈다(.moving) — 칸이 마우스 밑을 지나며 올린 상태가
    되면 그 전환이 움직임을 덮어 칸이 한 번에 튀었다. 움직임을 줄여 달라고 한 기기에서는 옮기지 않는다. */
 const MOVE_MS = 320;
 function reduceMotion() {
@@ -271,7 +282,6 @@ function revealed() {
 function nextQuestion() {
   lockNext(true);
   cancelCountdown();              // 새 문제가 뜨면 앞 문제의 카운트다운은 없는 것이다
-  mic.hush++;                     // 아직 읽지 못하고 기다리던 앞 문제의 이름도(whenHushed)
   stopSpeaking();                 // 앞 문제의 이름을 읽던 것도 — 새 문제의 소리와 겹치지 않게
   const key = MODES[mode].pool;
   if (!POOLS[key].length) {
@@ -380,14 +390,10 @@ function renderNameSlot() {
   wakeAudio();                    // 「다음 공룡」을 누른 흐름 안에서 깨워 둔다
   // 이번 문제의 창. 세션은 문제 화면에 들어올 때 이미 켜져 있다 — 그새 저절로 끝나 있으면
   // 이 흐름에서 다시 켠다 (iOS 는 흐름 밖의 start 를 막을 수 있다).
-  const h = { text: "", matched: false, over: false, base: mic.count, onSettled: null, talks: 0, quiets: 0 };
+  const h = { text: "", matched: false, over: false, base: mic.count, onSettled: null };
   hearing = h;
   mic.restarts = 0;               // 다시 켜는 횟수도 문제마다 새로 센다
-  if (mic.wanted && !mic.dead) {
-    if (!goesDeaf()) { if (!mic.rec) startHearing(); }
-    else if (mic.rec && !mic.rec.used) mic.rec.used = true;   // 난도를 고르며 켠 세션 — 첫 문제는 이것으로 듣는다
-    else { dropSession(); listenAgain(ASK_WHO); }             // 그다음부터는 문제마다 말을 걸고 새로 듣는다
-  }
+  if (mic.wanted && !mic.rec && !mic.dead) startHearing();
 
   // 카운트다운은 타이머가 켜져 있을 때, 넷이 갖춰져야 시작한다 — 그림이 화면에 나타나고
   // (whenImageShown), 마이크가 정해져 있고(첫 문제는 listenAndStart 가 이미 기다렸고, 다시 켜는 중이면
@@ -490,13 +496,10 @@ function paintCount(n) {
 /* 이름 칸을 정답 행으로 갈아 끼우고 이름을 읽어 준다. mark 는 말해서 맞혔을 때의 "correct" 뿐이다 —
    오른쪽 끝, 마이크가 있던 자리에 O 가 온다. 틀렸거나 말이 없으면 아무 표시도 없다(아래 '말해서 맞히기'). */
 function revealName(mark) {
-  mic.ask++;                      // 말을 걸던 중이었으면 그 뒤에 켜지 않는다
-  mic.asking = false;
   el.answer.innerHTML = answerRowHTML(current, mark, true);   // 그림은 바로 위에 있다
   armRows(el.answer);
   lastReveal = { name: current.nameKo, at: performance.now() };   // 마이크에 되돌아 들리면 거른다(isEcho)
-  const say = () => speakText(current.nameKo, el.answer.querySelector(".answer-row [data-speak]"));
-  if (mark) whenHushed(() => { if (!speakingBtn) say(); }); else say();   // 그사이 듣기를 눌렀으면 겹쳐 읽지 않는다
+  speakText(current.nameKo, el.answer.querySelector(".answer-row [data-speak]"));
   revealed();
 }
 
@@ -606,13 +609,9 @@ el.answer.addEventListener("click", (e) => {
    마이크 표시가 번지는 것도 실제로 켜진 뒤부터다.
 
    인식이 없는 브라우저나 허락을 받지 못한 기기에서는 마이크 표시를 내지 않는다 —
-   한 번 거부하면 단추를 눌러도 브라우저가 허락 창을 다시 띄워 주지 않으므로 남겨 둘 까닭이 없다.
-
-   아이폰 iOS 27 의 사파리에서는 이렇게 하면 두 번째 듣기부터 귀가 먹는다. 그 기기에서만 문제마다 말을 걸고
-   한마디씩 듣는다 — 아래 「말을 걸고 듣기」. */
+   한 번 거부하면 단추를 눌러도 브라우저가 허락 창을 다시 띄워 주지 않으므로 남겨 둘 까닭이 없다. */
 const MIC_WAIT_MS = 30000;          // 처음 켤 때(허락 창) 기다리는 한도 — 신호가 없는 브라우저용 안전망
 const MIC_RESTART_WAIT_MS = 2000;   // 문제 도중에 다시 켤 때 기다리는 한도
-const END_WAIT_MS = 800;            // 오류 뒤에 끝(onend)이 오기를 기다리는 한도
 const ECHO_MS = 4000;               // 공개한 정답이 되돌아 들리는 것으로 보는 시간
 const mic = {
   rec: null,          // 지금 듣고 있는 인식기
@@ -626,15 +625,8 @@ const mic = {
   startedAt: 0,
   capTimer: null,
   onSettled: null,    // 정해지면 한 번 부를 것 (첫 문제 내기)
-  /* 아래는 한마디씩만 듣는 기기에서 쓴다 (js/hear.js 의 goesDeaf) */
-  asking: false,      // 듣기 전에 말을 거는 중
-  ask: 0,             // 말 걸기의 표 — 그사이 그만두면 올려서 무효로 만든다
-  hush: 0,            // 이름을 읽으려고 기다리는 것의 표 (whenHushed)
-  quietTimer: null,
-  misses: 0,          // 내리 아무것도 못 들은 세션 수
-  hinted: false,      // 사파리를 다시 열어 보라고 이번 방문에 이미 알렸다
 };
-let hearing = null;      // 이번 문제에 들린 것 { text, matched, over, base, onSettled, talks, quiets }
+let hearing = null;      // 이번 문제에 들린 것 { text, matched, over, base, onSettled }
 let lastReveal = null;   // 마지막으로 읽어 준 정답 { name, at }
 
 /* 검색창의 마이크(index.html)와 같은 그림 */
@@ -666,13 +658,12 @@ function paintMic(on) {
 function toggleMic() {
   if (mic.dead) return;
   // 끄는 것도 정해진 것이다 — 다시 켜던 중에 끄면 그 마이크를 기다리던 카운트다운을 풀어 준다.
-  if (mic.rec || mic.asking) { stopHearing(); mic.off = true; settleMic(); return; }
+  if (mic.rec) { stopHearing(); mic.off = true; settleMic(); return; }
   // 켠다. 거부하면 오류 처리가 단추를 거둔다(giveUpMic). 손으로 켠 것이니 다시 켜기 횟수도 새로 센다.
   mic.off = false;
   mic.wanted = true;
   mic.restarts = 0;
-  if (hearing) hearing.talks = hearing.quiets = 0;
-  listenAgain(ASK_NAME);
+  startHearing();
 }
 
 /* 들린 이름을 막대 한가운데에. 남은 초를 세던 숫자나 「눌러서 정답 보기」가 있었다면 밀어낸다. */
@@ -707,13 +698,12 @@ function settleMic() {
   if (first) first();
   if (go) go();
 }
-/* 우리 목소리가 인식기에 되돌아 들린 것인가 — 방금 읽어 준 정답이나, 듣기 전에 거는 말(ASK_…) */
+/* 방금 읽어 준 정답이 인식기에 되돌아 들린 것인가 */
 function isEcho(name) {
-  if (ASKED.includes(name.replace(/[\s?.]/g, ""))) return true;
   return !!lastReveal && performance.now() - lastReveal.at < ECHO_MS && sameName(name, lastReveal.name);
 }
 
-/* 문제 화면에 들어올 때 켠다(누른 흐름 안에서). 저절로 끝났을 때는 onend 가 다시 부르고,
+/* 문제 화면에 들어올 때 켠다(누른 흐름 안에서). 저절로 끝났을 때는 finish 가 다시 부르고,
    그래도 안 켜져 있으면 다음 문제를 누를 때(renderNameSlot) 그 흐름에서 또 켠다.
    soft — 누른 흐름 밖에서 켜 보는 것(되살아날 때). iOS 가 막으면 거부처럼 보이지만
    '허락 안 함'이 아니므로 접지 않고 꺼 둔다. 다음 문제나 마이크 단추를 누를 때 흐름 안에서 켠다. */
@@ -729,10 +719,9 @@ function startHearing(waitMs, soft) {
   const r = new R();
   r.soft = !!soft;
   r.everStarted = false;
-  r.used = !el.stage.hidden;      // 문제를 푸는 중에 켠 세션 — 다음 문제로 물려주지 않는다(renderNameSlot)
   r.lang = "ko-KR";
   r.interimResults = true;
-  r.continuous = !goesDeaf();     // 문제 사이에도 끊기지 않게 — 귀먹는 버그가 있는 기기에서만 한마디씩
+  r.continuous = true;            // 문제 사이에도 끊기지 않게
   r.maxAlternatives = HEAR_ALTERNATIVES;   // 첫 후보가 어긋나도 뒤 후보가 이름으로 풀리는 일이 잦다
 
   // 실제로 녹음이 시작됐다 — 허락 창이 모두 닫힌 뒤다. start 가 아니라 audiostart 를 기다린다:
@@ -742,21 +731,12 @@ function startHearing(waitMs, soft) {
     if (mic.rec !== r) return;
     r.everStarted = true;
     mic.startedAt = performance.now();
-    micOpened();
     paintMic(true);
     settleMic();
-    // 귀먹은 세션은 오류도 끝도 알려 주지 않는다 — 한참 조용하면 끊고 한 번 더 말을 걸어 본다
-    if (goesDeaf()) mic.quietTimer = setTimeout(() => {
-      if (mic.rec !== r || r.got) return;
-      dropSession();
-      hearAgain(false);
-    }, HEAR_QUIET_MS);
   };
-  r.onspeechstart = () => clearTimeout(mic.quietTimer);
   r.onresult = (e) => {
     if (mic.rec !== r) return;
-    r.got = true;                 // 들은 것이 있는 세션이다 — 짧게 끝나도 헛돈 것이 아니다(onend)
-    clearTimeout(mic.quietTimer);
+    r.got = true;                 // 들은 것이 있는 세션이다 — 짧게 끝나도 헛돈 것이 아니다(finish)
     mic.count = e.results.length;
     if (!hearing || hearing.over) return;
     // 이번 문제의 창(base 뒤)만 훑는다. 앞선 결과는 굳은 것이고 마지막 결과는 아직 바뀌는
@@ -766,7 +746,7 @@ function startHearing(waitMs, soft) {
     for (let i = hearing.base; i < e.results.length; i++) {
       const res = e.results[i], said = [], soon = !res.isFinal;
       // 굳은 것은 다음부터 다시 보지 않는다 — 한 문제를 오래 열어 두고 말하면 볼 것이 끝없이 쌓여 화면이 굼떠졌다.
-      // 마지막 것만은 남긴다 — 굳었다고 해 놓고 고치는 브라우저가 있다.
+      // 마지막 결과만은 다시 본다.
       if (!soon && i < e.results.length - 1) hearing.base = i + 1;
       for (let j = 0; j < res.length; j++) said.push(cleanHeard(res[j].transcript));
       const guess = fixHeard(said, soon);
@@ -781,35 +761,27 @@ function startHearing(waitMs, soft) {
     // 타이머가 꺼져 있으면 기다릴 3초가 없다 — 맞는 이름이 들리면 그 자리에서 연다
     if (hearing.matched && !timerOn) revealNow(true);
   };
-  r.onerror = (e) => {
-    if (mic.rec !== r) return;
-    // 접는 것은 정말 거부했거나(deny) 음성 인식이 꺼져 있을 때(off)뿐이다. 다른 앱이 마이크를 쓰는 중이거나
-    // 인터넷이 끊긴 것은 잠깐이라 단추를 남긴다 (js/hear.js 의 hearTrouble).
-    const what = hearTrouble(e.error);
-    if ((what === "deny" || what === "off") && !r.soft) {   // 흐름 밖에서 켜 본 것이면 막힌 것일 뿐이다
-      giveUpMic();
-      showToast(HEAR_SAYS[what]);
-    }
-    settleMic();                  // 거부도 '정해진 것'이다 — 첫 문제를 더 기다리게 하지 않는다
-    // no-speech·aborted·network 는 곧이어 오는 onend 가 이어서 맡는다. 사파리는 켜 보지도 못한 세션(화면이 가려졌거나
-    // 다른 앱이 마이크를 쓸 때)에는 끝을 알리지 않는다 — 기다려도 안 오면 끝난 것으로 친다. 그러지 않으면 죽은
-    // 세션을 붙들고 있어 다음 문제에서도 마이크가 켜지지 않는다.
-    setTimeout(() => { if (mic.rec === r) r.onend(); }, END_WAIT_MS);
-  };
-  r.onend = () => {
+  const finish = () => {
     if (mic.rec !== r) return;    // 이미 끊고 새것으로 넘어갔다
     mic.rec = null;
-    clearTimeout(mic.quietTimer);
     paintMic(false);
     settleMic();                  // 켜 보지도 못하고 끝났어도 정해진 것이다
-    if (r.onHushed) r.onHushed();
     if (!mic.wanted || mic.dead) return;
-    if (goesDeaf()) { hearAgain(!!r.got); return; }
     if (r.soft && !r.everStarted) return;   // 흐름 밖에서 켜 보다 막힌 것 — 누를 때까지 꺼 둔다
     // 한참 듣다가 끝난 것이면 되풀이가 아니다 — 켠 횟수를 처음부터 센다
     if (r.got || (r.everStarted && performance.now() - mic.startedAt > 5000)) mic.restarts = 0;
     if (mic.restarts < 3) { mic.restarts++; startHearing(); }
   };
+  // 사파리는 켜지지 못한 듣기에 오류만 주고 끝(onend)을 주지 않는다 — 오류가 오면 곧바로 끝난 것으로 본다
+  r.onerror = (e) => {
+    if (mic.rec !== r) return;
+    if (isMicrophoneBlocked(e.error) && !r.soft) {   // 흐름 밖에서 켜 본 것이면 막힌 것일 뿐이다
+      giveUpMic();
+      showToast(MICROPHONE_BLOCKED_MESSAGE);
+    }
+    finish();
+  };
+  r.onend = finish;
 
   mic.rec = r;
   mic.count = 0;                    // 새 세션의 결과는 0 부터 쌓인다
@@ -824,80 +796,23 @@ function startHearing(waitMs, soft) {
   // 표시는 아직 켜지 않는다 — 실제로 녹음이 시작되면(onaudiostart) 켠다
 }
 
-/* ----- 말을 걸고 듣기 — 아이폰 iOS 27 의 버그를 피하는 길 (js/hear.js 의 goesDeaf) -----
-   그 기기에서는 두 번째 듣기부터 귀가 먹는다. 듣기 직전에 소리 내어 읽으면 다시 들리므로, 문제마다
-   「누구일까요?」 하고 말을 걸고 그 말이 끝나는 순간에 켠다. 한마디를 듣고 스스로 끝나면 세션을 잇지 않고
-   새로 말을 건다. 다른 기기는 이 길로 오지 않는다 — 한 세션을 문제 화면 내내 켜 둔다(위). */
-const ASK_WHO = "누구일까요?", ASK_AGAIN = "다시 말해 볼까요?", ASK_NAME = "이름을 말해 보세요.";
-const ASKED = [ASK_WHO, ASK_AGAIN, ASK_NAME].map((s) => s.replace(/[\s?.]/g, ""));   // isEcho 가 거른다
-const ASK_WAIT_MS = 7000;           // 말을 걸고 켜질 때까지 카운트다운이 기다리는 한도
-const HUSH_MS = 1500;               // 맞힌 뒤 듣기가 스스로 끝나기를 기다리는 한도
-const MAX_TALKS = 4, MAX_QUIETS = 1;   // 한 문제에서 다시 말을 거는 횟수 — 딴말을 들었을 때, 조용했을 때
-
-function listenAgain(line) {
-  if (!askFirst()) { startHearing(); return; }
-  const id = ++mic.ask;
-  mic.asking = true;
-  mic.settled = false;
-  clearTimeout(mic.capTimer);
-  mic.capTimer = setTimeout(settleMic, ASK_WAIT_MS);
-  speakOne(line, null, () => {
-    if (id !== mic.ask) return;                 // 그사이 끄거나 나갔다
-    mic.asking = false;
-    if (hearing && hearing.over) { settleMic(); return; }
-    startHearing(ASK_WAIT_MS);
-  });
-}
-
-/* 한마디짜리 세션이 끝났다. 문제가 아직 열려 있으면 다시 말을 걸고 듣는다. 끝없이 말을 걸지는 않는다 — 아이가
-   생각하는 중일 수 있다. 횟수를 다 쓰면 마이크를 쉬게 두고, 마이크 단추나 다음 문제가 다시 켠다.
-   조용한 세션이 셋 내리 이어지면(대개 두 문제) 한 번만 어른에게 알린다. */
-function hearAgain(got) {
-  const h = hearing;
-  if (got) mic.misses = 0;
-  else if (h && !h.over) mic.misses++;          // 정답이 열린 뒤의 조용함은 못 들은 것이 아니다
-  if (mic.misses >= 3 && !mic.hinted) { mic.hinted = true; showToast(HEAR_SAYS.deaf); }
-  if (!h || h.over || h.matched || !mic.wanted || mic.dead) return;
-  if (cur && cur.started) return;               // 3초를 세는 중이면 끼어들지 않는다
-  if (got ? h.talks++ >= MAX_TALKS : h.quiets++ >= MAX_QUIETS) return;
-  listenAgain(got ? ASK_AGAIN : ASK_NAME);
-}
-
-/* 듣던 것이 스스로 끝난 뒤에 fn 을 부른다. 맞는 이름은 말이 끝나기 전에 알아듣는데, 거기서 바로 이름을 읽으면
-   듣던 것이 잘린다. 다른 기기에서는 기다리지 않는다. */
-function whenHushed(fn) {
-  const r = mic.rec;
-  if (!r || !goesDeaf()) { fn(); return; }
-  const id = ++mic.hush;
-  const go = () => { if (id === mic.hush) { mic.hush++; fn(); } };
-  r.onHushed = go;
-  setTimeout(go, HUSH_MS);
-}
-
-/* 듣던 세션을 그 자리에서 접는다. 처리기를 먼저 떼어 낸다 — 뒤늦은 onend 가 새 세션을 끄거나 다시 켜면 안 된다. */
-function dropSession() {
-  const r = mic.rec;
-  mic.rec = null;
-  clearTimeout(mic.quietTimer);
-  if (r) {
-    r.onstart = r.onaudiostart = r.onspeechstart = r.onresult = r.onerror = r.onend = null;
-    try { r.abort(); } catch { /* 이미 끝난 인식기면 던질 수 있다 */ }
-  }
-  paintMic(false);
-}
-
-/* 문제 화면을 떠날 때 끈다 — 난도 화면으로 나가기, 화면 떠나기, 쉬움으로 가기. */
+/* 문제 화면을 떠날 때 끈다 — 난도 화면으로 나가기, 화면 떠나기, 쉬움으로 가기.
+   처리기를 먼저 떼어 낸다 — 뒤늦은 onend 가 새 세션을 끄거나 다시 켜면 안 된다. */
 function stopHearing() {
   mic.wanted = false;
   mic.onSettled = null;
   clearTimeout(mic.capTimer);
   mic.capTimer = null;
-  mic.hush++;
-  if (mic.asking) { mic.ask++; mic.asking = false; stopSpeaking(); }   // 걸던 말도 그친다
-  dropSession();
+  const r = mic.rec;
+  mic.rec = null;
+  if (r) {
+    r.onstart = r.onaudiostart = r.onresult = r.onerror = r.onend = null;
+    try { r.abort(); } catch { /* 이미 끝난 인식기면 던질 수 있다 */ }
+  }
+  paintMic(false);
 }
-/* 다른 페이지로 가면 끈다 — 목록의 말해서 찾기와 같은 까닭. 다른 탭이나 앱으로 가도 끈다 — 마이크 안내에서 한
-   약속이다(quiz.html 의 #micNote). 문제 화면이 뜨기 전(허락 창이 떠 있을 때)에는 건드리지 않는다. */
+/* 다른 페이지·탭·앱으로 가면 끄고 돌아오면 다시 켠다 — 마이크 안내에서 한 약속이다(quiz.html 의 #micNote).
+   문제 화면이 뜨기 전(허락 창이 떠 있을 때)에는 건드리지 않는다. */
 window.addEventListener("pagehide", stopHearing);
 /* 돌아오면(bfcache 에서 되살아난 것도) 마이크는 떠날 때 꺼 둔 채다. 문제 화면이면 다시
    켜 본다 — iOS 는 누른 흐름 밖에서 켜는 것을 막을 수 있는데, 그러면 꺼진 채로 두고 다음
@@ -905,7 +820,6 @@ window.addEventListener("pagehide", stopHearing);
 function comeBack() {
   if (el.stage.hidden || !mode || MODES[mode].choices || mic.dead || mic.off) return;
   mic.wanted = true;
-  if (goesDeaf()) { settleMic(); return; }   // 말을 걸어야 들리는 기기 — 다음 문제나 마이크 단추를 누를 때 켠다
   startHearing(MIC_RESTART_WAIT_MS, true);
 }
 window.addEventListener("pageshow", (e) => { if (e.persisted) comeBack(); });

@@ -38,17 +38,6 @@ let refDays = 7;        // 첫 칸(최근 7일)과 맞춘다
 
 let data = null;
 
-/* 통계 서버에 읽기 요청 — 못 받으면 null (통계는 부가 기능이라 페이지는 그대로다) */
-async function readStats(path) {
-  try {
-    const res = await fetch(STATS_API + path,
-      { mode: "cors", cache: "no-store", signal: timeoutSignal(STATS_TIMEOUT) });
-    return res.ok ? await res.json() : null;
-  } catch {
-    return null;
-  }
-}
-
 /* ── 값 만들기 ──────────────────────────────────
    누적선만 그린다. 전체 누적에서 구간 안의 합을 빼면 구간 시작 직전까지의 값이
    나오므로, 구간 밖의 과거 기록까지 반영된 진짜 누적선이 된다. */
@@ -162,15 +151,12 @@ function csvName() {
 /* 방문 경로 — 많이 들어온 순으로 REF_SHOWN 개. 막대는 가장 큰 값 대비 길이다.
    공유 버튼이 있던 때 따로 세던 「공유 링크」(_share)는 Worker 가 내보내지 않는다(worker/counter.js). */
 const REF_SHOWN = 20;
-async function loadInflow() {
-  el.inflow.innerHTML = `<li class="empty">불러오는 중…</li>`;
-  const got = await readStats(`/refs?days=${refDays}&limit=${REF_SHOWN}`);
-  const rows = got && got.rows;
-
-  if (!rows) {
+const showInflow = latestOnly((answer) => {
+  if (!answer) {
     el.inflow.innerHTML = `<li class="empty">불러오지 못했어요 🥲</li>`;
     return;
   }
+  const { rows } = answer;
   if (!rows.length) {
     el.inflow.innerHTML = `<li class="empty">이 기간에는 기록이 없어요 🌱</li>`;
     return;
@@ -181,6 +167,11 @@ async function loadInflow() {
       <span class="inflow-bar"><i style="width:${(r.n / max) * 100}%"></i></span>
       <span class="inflow-num">${r.n.toLocaleString("ko-KR")}</span>
     </li>`).join("");
+});
+
+function loadInflow() {
+  el.inflow.innerHTML = `<li class="empty">불러오는 중…</li>`;
+  showInflow(callStats(`/refs?days=${refDays}&limit=${REF_SHOWN}`));
 }
 
 /* 맨 위 요약 숫자 — 영역마다 묶음 하나씩, 그 안에 오늘·누적 두 줄이다.
@@ -201,18 +192,20 @@ function drawTiles(stats) {
 }
 
 async function loadTiles() {
-  const s = await readStats("/stats");
-  if (s) drawTiles(s);               // 숫자가 없으면 그냥 비워 둔다
+  const stats = await callStats("/stats");
+  if (stats) drawTiles(stats);       // 숫자가 없으면 그냥 비워 둔다
 }
 
-async function load() {
+const showSeries = latestOnly((answer) => {
+  data = answer;
+  if (data) draw();
+  else el.plot.innerHTML = `<div class="empty">통계를 불러오지 못했어요 🥲</div>`;
+});
+
+function load() {
+  data = null;                       // 기다리는 동안 앞 기간이 CSV 로 나가지 않게
   el.plot.innerHTML = `<div class="empty">불러오는 중…</div>`;
-  data = await readStats(`/series?days=${days}`);
-  if (!data) {
-    el.plot.innerHTML = `<div class="empty">통계를 불러오지 못했어요 🥲</div>`;
-    return;
-  }
-  draw();
+  showSeries(callStats(`/series?days=${days}`));
 }
 
 el.spanTabs.addEventListener("click", (e) => {
